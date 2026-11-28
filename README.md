@@ -122,6 +122,15 @@ edita ni vende: la tablet sigue siendo la fuente de verdad.
 flutter build web --release -t lib/admin/main.dart
 ```
 
+Para empaquetarlo con las rutas correctas (evita que Netlify rompa los
+íconos y assets):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/empaquetar-panel.ps1
+```
+
+El ZIP queda en `dist/novus-panel.zip`.
+
 El detalle paso a paso está en [`supabase/README.md`](supabase/README.md).
 
 ## Estructura

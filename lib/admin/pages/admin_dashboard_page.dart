@@ -45,19 +45,33 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        Row(
-          children: [
-            const Expanded(
-              child: AdminSectionHeader(
-                title: 'Resumen',
-                subtitle: 'Datos de la tablet al último sincronizado',
-              ),
-            ),
-            AdminRangeSelector(
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final header = AdminSectionHeader(
+              title: 'Resumen',
+              subtitle: 'Datos de la tablet al último sincronizado',
+            );
+            final selector = AdminRangeSelector(
               value: _range,
               onChanged: (value) => setState(() => _range = value),
-            ),
-          ],
+            );
+            if (constraints.maxWidth < 720) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  header,
+                  const SizedBox(height: AppSpacing.sm),
+                  selector,
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(child: header),
+                selector,
+              ],
+            );
+          },
         ),
         const SizedBox(height: AppSpacing.lg),
         LayoutBuilder(

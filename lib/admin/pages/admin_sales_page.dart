@@ -97,6 +97,7 @@ class _SaleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 700;
     return InkWell(
       onTap: () => showSaleDetailDialog(context, sale),
       child: Padding(
@@ -107,7 +108,7 @@ class _SaleRow extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              flex: 3,
+              flex: narrow ? 5 : 3,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -154,14 +155,15 @@ class _SaleRow extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(
-              flex: 2,
-              child: AppText(
-                PaymentMethods.label(sale.paymentMethod),
-                variant: AppTextVariant.caption,
-                color: AppColors.textSecondary,
+            if (!narrow)
+              Expanded(
+                flex: 2,
+                child: AppText(
+                  PaymentMethods.label(sale.paymentMethod),
+                  variant: AppTextVariant.caption,
+                  color: AppColors.textSecondary,
+                ),
               ),
-            ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [

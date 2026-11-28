@@ -48,11 +48,12 @@ Compilar:
 
 ```bash
 flutter build web --release -t lib/admin/main.dart
+powershell -ExecutionPolicy Bypass -File tools/empaquetar-panel.ps1
 ```
 
-Subir el contenido de `build/web` a cualquier hosting estático:
+Subir `dist/novus-panel.zip` a cualquier hosting estático:
 
-- Netlify o Vercel (arrastrar la carpeta).
+- Netlify o Vercel (arrastrar el ZIP).
 - GitHub Pages.
 - Supabase Storage con un bucket público.
 
@@ -78,3 +79,5 @@ Cuando tengas la URL, agrégala en `lib/core/config/remote_config.dart`
 | “La sincronización remota no está disponible” | La app arrancó sin internet; reiníciala con conexión |
 | El panel entra pero no muestra nada | La tablet todavía no ha sincronizado |
 | Cambios que no aparecen | Pulsa **Sincronizar ahora** y revisa “Cambios pendientes” |
+| Los íconos se ven como cuadros | El ZIP se generó con rutas rotas; usa `tools/empaquetar-panel.ps1` |
+| El nombre del negocio está viejo | Guarda los ajustes en la tablet, sincroniza y recarga (el panel se refresca cada 60 s) |

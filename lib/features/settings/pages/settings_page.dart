@@ -22,6 +22,7 @@ import '../../rates/data/exchange_rate_service.dart';
 import '../../rates/providers/rate_providers.dart';
 import '../../reports/providers/reports_providers.dart';
 import '../../sales/providers/sale_providers.dart';
+import '../../sync/providers/remote_sync_providers.dart';
 import '../../sync/widgets/remote_sync_card.dart';
 import '../data/settings_repository.dart';
 import '../models/business_settings.dart';
@@ -129,6 +130,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ),
       );
       ref.invalidate(settingsProvider);
+      ref.read(remoteSyncControllerProvider.notifier).requestSync();
       if (mounted) _show('Ajustes guardados');
     } catch (error) {
       if (mounted) _show('No se pudo guardar: $error');

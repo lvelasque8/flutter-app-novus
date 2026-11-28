@@ -30,6 +30,12 @@ class AdminData {
   final List<CashSession> cashSessions;
   final Map<String, String> settings;
 
+  /// Nombre visible: prioriza el que se guardó en la tablet.
+  String get displayName {
+    final fromSettings = (settings['business_name'] ?? '').trim();
+    return fromSettings.isNotEmpty ? fromSettings : businessName;
+  }
+
   double get receivable => accounts
       .where((account) => !account.cancelled && !account.isPaid)
       .fold<double>(0, (sum, account) => sum + account.balance);

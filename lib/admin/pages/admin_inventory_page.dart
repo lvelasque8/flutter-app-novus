@@ -149,6 +149,7 @@ class _ProductRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 700;
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
@@ -157,7 +158,7 @@ class _ProductRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            flex: 3,
+            flex: narrow ? 4 : 3,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -173,45 +174,56 @@ class _ProductRow extends StatelessWidget {
                   ].join(' · '),
                   variant: AppTextVariant.caption,
                   color: AppColors.textSecondary,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
           Expanded(
+            flex: narrow ? 2 : 1,
             child: AppText(
               product.price > 0 ? Money.usd(product.price) : '—',
               variant: AppTextVariant.bodyMedium,
             ),
           ),
-          Expanded(
-            child: AppText(
-              product.cost > 0 ? Money.usd(product.cost) : '—',
-              variant: AppTextVariant.caption,
-              color: AppColors.textSecondary,
+          if (!narrow)
+            Expanded(
+              child: AppText(
+                product.cost > 0 ? Money.usd(product.cost) : '—',
+                variant: AppTextVariant.caption,
+                color: AppColors.textSecondary,
+              ),
             ),
-          ),
           SizedBox(
-            width: 120,
+            width: narrow ? 84 : 120,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 AppText(
                   '${product.stock}',
                   variant: AppTextVariant.titleSmall,
+                  color: product.outOfStock
+                      ? AppColors.error
+                      : product.lowStock
+                      ? AppColors.warning
+                      : null,
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                if (product.outOfStock)
-                  const AppBadge(
-                    'Agotado',
-                    variant: AppBadgeVariant.error,
-                    size: AppBadgeSize.small,
-                  )
-                else if (product.lowStock)
-                  const AppBadge(
-                    'Bajo',
-                    variant: AppBadgeVariant.warning,
-                    size: AppBadgeSize.small,
-                  ),
+                if (!narrow) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  if (product.outOfStock)
+                    const AppBadge(
+                      'Agotado',
+                      variant: AppBadgeVariant.error,
+                      size: AppBadgeSize.small,
+                    )
+                  else if (product.lowStock)
+                    const AppBadge(
+                      'Bajo',
+                      variant: AppBadgeVariant.warning,
+                      size: AppBadgeSize.small,
+                    ),
+                ],
               ],
             ),
           ),

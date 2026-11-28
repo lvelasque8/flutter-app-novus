@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -24,6 +26,22 @@ class AdminShell extends ConsumerStatefulWidget {
 
 class _AdminShellState extends ConsumerState<AdminShell> {
   int _index = 0;
+  Timer? _refreshTimer;
+  AdminData? _cachedData;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      if (mounted) _refresh();
+    });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
 
   static const _destinations = [
     (icon: Icons.dashboard_outlined, selected: Icons.dashboard, label: 'Inicio'),
@@ -56,10 +74,14 @@ class _AdminShellState extends ConsumerState<AdminShell> {
     final data = ref.watch(adminDataProvider);
 
     return data.when(
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
-      error: (error, stack) => Scaffold(
+      loading: () => _cachedData == null
+          ? const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
+            )
+          : _buildShell(_cachedData!),
+      error: (error, stack) => _cachedData != null
+          ? _buildShell(_cachedData!)
+          : Scaffold(
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.xl),
@@ -100,7 +122,10 @@ class _AdminShellState extends ConsumerState<AdminShell> {
           ),
         ),
       ),
-      data: (value) => _buildShell(value),
+      data: (value) {
+        _cachedData = value;
+        return _buildShell(value);
+      },
     );
   }
 
@@ -114,7 +139,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
         if (!wide) {
           return Scaffold(
             appBar: AppBar(
-              title: Text(data.businessName),
+              title: Text(data.displayName),
               centerTitle: false,
               actions: [
                 IconButton(
@@ -239,7 +264,7 @@ class _Header extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppText(
-                  data.businessName,
+                  data.displayName,
                   variant: AppTextVariant.titleLarge,
                 ),
                 AppText(

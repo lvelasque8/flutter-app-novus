@@ -117,11 +117,11 @@ class RemoteSyncRepository {
   }
 
   Future<String> resolveBusinessId() async {
-    final cached = await AppDatabase.instance.getSetting('remote_business_id');
-    if (cached.isNotEmpty) return cached;
-
     final client = RemoteClient.requireClient();
     final settings = await SettingsRepository().load();
+
+    // Se llama en cada sincronización para mantener actualizado el nombre del
+    // negocio en el panel.
     final result = await client.rpc<dynamic>(
       'ensure_business',
       params: {'p_name': settings.businessName},
