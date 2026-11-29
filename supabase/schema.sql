@@ -84,6 +84,16 @@ $$;
 -- ---------------------------------------------------------------------------
 -- Espejo de las tablas locales (las fechas se guardan como texto ISO)
 -- ---------------------------------------------------------------------------
+create table if not exists public.users (
+  business_id uuid not null references public.businesses (id) on delete cascade,
+  id text not null,
+  name text not null default '',
+  role text not null default 'cajero',
+  active integer not null default 1,
+  created_at text not null default '',
+  primary key (business_id, id)
+);
+
 create table if not exists public.products (
   business_id uuid not null references public.businesses (id) on delete cascade,
   id text not null,
@@ -130,6 +140,7 @@ create table if not exists public.cash_sessions (
   difference_usd double precision,
   notes text,
   status text not null default 'abierta',
+  user_id text,
   primary key (business_id, id)
 );
 
@@ -155,6 +166,7 @@ create table if not exists public.sales (
   cancel_reason text,
   refunded double precision not null default 0,
   refunded_bs double precision not null default 0,
+  user_id text,
   created_at text not null default '',
   primary key (business_id, id)
 );
@@ -208,6 +220,7 @@ create table if not exists public.account_payments (
   method text not null default '',
   note text,
   cash_session_id text,
+  user_id text,
   created_at text not null default '',
   primary key (business_id, id)
 );
@@ -297,6 +310,7 @@ do $$
 declare
   t text;
   tables text[] := array[
+    'users',
     'products',
     'customers',
     'cash_sessions',

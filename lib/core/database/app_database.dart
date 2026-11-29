@@ -10,7 +10,7 @@ class AppDatabase {
   AppDatabase._();
 
   static final AppDatabase instance = AppDatabase._();
-  static const int _version = 6;
+  static const int _version = 7;
 
   Database? _db;
   String? _path;
@@ -50,6 +50,18 @@ class AppDatabase {
       CREATE TABLE settings (
         key TEXT PRIMARY KEY,
         value TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE users (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        pin_hash TEXT NOT NULL,
+        pin_salt TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'cajero',
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
       )
     ''');
 
@@ -98,7 +110,8 @@ class AppDatabase {
         difference_bs REAL,
         difference_usd REAL,
         notes TEXT,
-        status TEXT NOT NULL DEFAULT 'abierta'
+        status TEXT NOT NULL DEFAULT 'abierta',
+        user_id TEXT
       )
     ''');
 
@@ -124,6 +137,7 @@ class AppDatabase {
         cancel_reason TEXT,
         refunded REAL NOT NULL DEFAULT 0,
         refunded_bs REAL NOT NULL DEFAULT 0,
+        user_id TEXT,
         created_at TEXT NOT NULL
       )
     ''');
@@ -180,6 +194,7 @@ class AppDatabase {
         method TEXT NOT NULL,
         note TEXT,
         cash_session_id TEXT,
+        user_id TEXT,
         created_at TEXT NOT NULL,
         FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE CASCADE
       )
@@ -399,10 +414,40 @@ class AppDatabase {
     if (oldVersion < 6) {
       await _installSyncQueue(db, seedExisting: true);
     }
+
+    if (oldVersion < 7) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+          id TEXT PRIMARY KEY,
+          name TEXT NOT NULL,
+          pin_hash TEXT NOT NULL,
+          pin_salt TEXT NOT NULL,
+          role TEXT NOT NULL DEFAULT 'cajero',
+          active INTEGER NOT NULL DEFAULT 1,
+          created_at TEXT NOT NULL
+        )
+      ''');
+      await _addColumn(db, 'sales', 'user_id', 'TEXT');
+      await _addColumn(db, 'cash_sessions', 'user_id', 'TEXT');
+      await _addColumn(db, 'account_payments', 'user_id', 'TEXT');
+      for (final entry in const {
+        'auth_enabled': '0',
+        'recovery_code_hash': '',
+        'recovery_code_salt': '',
+      }.entries) {
+        await db.insert(
+          'settings',
+          {'key': entry.key, 'value': entry.value},
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
+      }
+      await _installSyncTriggers(db, 'users');
+    }
   }
 
   /// Tablas que se replican en la nube para el panel de solo lectura.
   static const List<String> _syncTables = [
+    'users',
     'products',
     'customers',
     'cash_sessions',
@@ -435,34 +480,7 @@ class AppDatabase {
     ''');
 
     for (final table in _syncTables) {
-      await db.execute('''
-        CREATE TRIGGER IF NOT EXISTS trg_${table}_sync_insert
-        AFTER INSERT ON $table
-        BEGIN
-          INSERT OR REPLACE INTO sync_queue (entity, row_id, op, changed_at)
-          VALUES ('$table', NEW.id, 'upsert',
-                  strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
-        END
-      ''');
-      await db.execute('''
-        CREATE TRIGGER IF NOT EXISTS trg_${table}_sync_update
-        AFTER UPDATE ON $table
-        BEGIN
-          INSERT OR REPLACE INTO sync_queue (entity, row_id, op, changed_at)
-          VALUES ('$table', NEW.id, 'upsert',
-                  strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
-        END
-      ''');
-      await db.execute('''
-        CREATE TRIGGER IF NOT EXISTS trg_${table}_sync_delete
-        AFTER DELETE ON $table
-        BEGIN
-          INSERT OR REPLACE INTO sync_queue (entity, row_id, op, changed_at)
-          VALUES ('$table', OLD.id, 'delete',
-                  strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
-        END
-      ''');
-
+      await _installSyncTriggers(db, table);
       if (seedExisting) {
         await db.execute('''
           INSERT OR IGNORE INTO sync_queue (entity, row_id, op, changed_at)
@@ -474,9 +492,42 @@ class AppDatabase {
     }
   }
 
+  Future<void> _installSyncTriggers(Database db, String table) async {
+    await db.execute('''
+      CREATE TRIGGER IF NOT EXISTS trg_${table}_sync_insert
+      AFTER INSERT ON $table
+      BEGIN
+        INSERT OR REPLACE INTO sync_queue (entity, row_id, op, changed_at)
+        VALUES ('$table', NEW.id, 'upsert',
+                strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
+      END
+    ''');
+    await db.execute('''
+      CREATE TRIGGER IF NOT EXISTS trg_${table}_sync_update
+      AFTER UPDATE ON $table
+      BEGIN
+        INSERT OR REPLACE INTO sync_queue (entity, row_id, op, changed_at)
+        VALUES ('$table', NEW.id, 'upsert',
+                strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
+      END
+    ''');
+    await db.execute('''
+      CREATE TRIGGER IF NOT EXISTS trg_${table}_sync_delete
+      AFTER DELETE ON $table
+      BEGIN
+        INSERT OR REPLACE INTO sync_queue (entity, row_id, op, changed_at)
+        VALUES ('$table', OLD.id, 'delete',
+                strftime('%Y-%m-%dT%H:%M:%fZ', 'now'));
+      END
+    ''');
+  }
+
   Future<void> _seedNewSettings(Database db) async {
     final defaults = <String, String>{
       'credit_due_days': '15',
+      'auth_enabled': '0',
+      'recovery_code_hash': '',
+      'recovery_code_salt': '',
       'payment_info_enabled': '0',
       'payment_bank': '',
       'payment_account': '',
@@ -524,6 +575,9 @@ class AppDatabase {
       'last_backup_at': '',
       'onboarded': '0',
       'credit_due_days': '15',
+      'auth_enabled': '0',
+      'recovery_code_hash': '',
+      'recovery_code_salt': '',
       'payment_info_enabled': '0',
       'payment_bank': '',
       'payment_account': '',

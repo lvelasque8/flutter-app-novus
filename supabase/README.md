@@ -25,6 +25,11 @@ ejecuta. Crea:
 - Permisos por fila (RLS): cada usuario solo ve su propio negocio.
 - `ensure_business(...)`, que crea el negocio la primera vez.
 
+> Si el proyecto ya estaba funcionando antes del **modo equipo**, ejecuta
+> también `supabase/migracion-equipo.sql`. Agrega la tabla de usuarios y las
+> columnas de vendedor/cajero. Hazlo **antes** de instalar el APK nuevo, porque
+> la sincronización envía esos campos.
+
 ## 3. Conectar la tablet
 
 1. Instala el APK nuevo.
@@ -65,6 +70,8 @@ Cuando tengas la URL, agrégala en `lib/core/config/remote_config.dart`
 - La clave `sb_publishable_...` es pública por diseño; la protección real es RLS.
 - Nunca poner la `sb_secret_...` ni la `service_role` en la app ni en el panel.
 - El panel es de solo lectura y exige sesión.
+- Los **PIN nunca se sincronizan**: en la nube solo se guardan nombre, rol y
+  quién registró cada venta o turno.
 - Al desconectar la tablet deja de subir; lo ya subido permanece hasta que se
   borre desde Supabase.
 - Los datos de clientes (nombre, teléfono, cédula y saldos) viajan a tu propio

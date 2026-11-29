@@ -118,6 +118,7 @@ class Sale {
     this.returns = const [],
     this.refunded = 0,
     this.refundedBs = 0,
+    this.userId,
     this.cancelled = false,
     this.cancelledAt,
     this.cancelReason,
@@ -146,6 +147,9 @@ class Sale {
   /// Monto ya devuelto (parcial o total) de esta venta.
   final double refunded;
   final double refundedBs;
+
+  /// Usuario que registró la venta (nulo si el modo equipo está apagado).
+  final String? userId;
 
   /// Una venta anulada no suma en caja, reportes ni cuentas por cobrar.
   final bool cancelled;
@@ -198,6 +202,7 @@ class Sale {
       returns: returns ?? this.returns,
       refunded: refunded ?? this.refunded,
       refundedBs: refundedBs ?? this.refundedBs,
+      userId: userId,
       cancelled: cancelled ?? this.cancelled,
       cancelledAt: cancelledAt ?? this.cancelledAt,
       cancelReason: cancelReason ?? this.cancelReason,
@@ -224,6 +229,7 @@ class Sale {
       'cancel_reason': cancelReason,
       'refunded': refunded,
       'refunded_bs': refundedBs,
+      'user_id': userId,
       'created_at': createdAt.toIso8601String(),
     };
   }
@@ -255,6 +261,7 @@ class Sale {
       returns: returns ?? const [],
       refunded: ((map['refunded'] as num?) ?? 0).toDouble(),
       refundedBs: ((map['refunded_bs'] as num?) ?? 0).toDouble(),
+      userId: map['user_id'] as String?,
       cancelled: ((map['cancelled'] as num?) ?? 0) == 1,
       cancelledAt: DateTime.tryParse(
         (map['cancelled_at'] as String?) ?? '',

@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../auth/models/app_user.dart';
 import '../models/account.dart';
 
 class AccountRepository {
@@ -296,6 +297,7 @@ class AccountRepository {
         'method': method,
         'note': note,
         'cash_session_id': cashSessionId,
+        'user_id': SessionStore.userId,
         'created_at': DateTime.now().toIso8601String(),
       });
 

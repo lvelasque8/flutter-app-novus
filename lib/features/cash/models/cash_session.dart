@@ -13,6 +13,7 @@ class CashSession {
     this.differenceBs,
     this.differenceUsd,
     this.notes,
+    this.userId,
   });
 
   final String id;
@@ -28,6 +29,9 @@ class CashSession {
   final double? differenceUsd;
   final String? notes;
   final String status;
+
+  /// Usuario que abrió el turno (nulo si el modo equipo está apagado).
+  final String? userId;
 
   bool get isOpen => status == 'abierta';
 
@@ -46,6 +50,7 @@ class CashSession {
       'difference_usd': differenceUsd,
       'notes': notes,
       'status': status,
+      'user_id': userId,
     };
   }
 
@@ -65,6 +70,7 @@ class CashSession {
       differenceUsd: (map['difference_usd'] as num?)?.toDouble(),
       notes: map['notes'] as String?,
       status: (map['status'] as String?) ?? 'abierta',
+      userId: map['user_id'] as String?,
     );
   }
 }

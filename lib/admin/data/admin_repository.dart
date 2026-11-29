@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../features/accounts/models/account.dart';
+import '../../features/auth/models/app_user.dart';
 import '../../features/cash/models/cash_session.dart';
 import '../../features/products/models/product.dart';
 import '../../features/sales/models/sale.dart';
@@ -11,6 +12,7 @@ class AdminData {
   const AdminData({
     required this.businessName,
     required this.lastSyncAt,
+    required this.users,
     required this.products,
     required this.customers,
     required this.sales,
@@ -22,6 +24,7 @@ class AdminData {
 
   final String businessName;
   final DateTime? lastSyncAt;
+  final List<AppUser> users;
   final List<Product> products;
   final List<Customer> customers;
   final List<Sale> sales;
@@ -70,6 +73,14 @@ class AdminData {
         .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
+
+  String? userNameFor(String? userId) {
+    if (userId == null) return null;
+    for (final user in users) {
+      if (user.id == userId) return user.name;
+    }
+    return null;
+  }
 }
 
 class AdminRepository {
@@ -97,6 +108,8 @@ class AdminRepository {
         .from('products')
         .select()
         .order('name', ascending: true);
+
+    final userRows = await _loadUsers();
 
     final customerRows = await _client
         .from('customers')
@@ -132,6 +145,7 @@ class AdminRepository {
       lastSyncAt: DateTime.tryParse(
         (device?['last_sync_at'] as String?) ?? '',
       ),
+      users: userRows.map((row) => AppUser.fromMap(_map(row))).toList(),
       products: productRows
           .map((row) => Product.fromMap(_map(row)))
           .toList(),
@@ -153,6 +167,15 @@ class AdminRepository {
           (row['key'] as String): (row['value'] as String?) ?? '',
       },
     );
+  }
+
+  Future<List<dynamic>> _loadUsers() async {
+    try {
+      return await _client.from('users').select().order('name', ascending: true);
+    } catch (_) {
+      // Si todavía no se ejecutó la migración, el panel sigue funcionando.
+      return const [];
+    }
   }
 
   Future<List<Sale>> _buildSales(List<dynamic> saleRows) async {

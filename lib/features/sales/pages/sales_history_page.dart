@@ -9,6 +9,7 @@ import '../../../core/utils/texto_plural.dart';
 import '../../../shared/widgets/atoms/app_badge.dart';
 import '../../../shared/widgets/atoms/app_search_field.dart';
 import '../../../shared/widgets/atoms/app_text.dart';
+import '../../auth/providers/auth_providers.dart';
 import '../models/sale.dart';
 import '../providers/sale_providers.dart';
 
@@ -27,6 +28,8 @@ class _SalesHistoryPageState extends ConsumerState<SalesHistoryPage> {
   @override
   Widget build(BuildContext context) {
     final sales = ref.watch(salesProvider);
+    final isAdmin = ref.watch(isAdminProvider);
+    final user = ref.watch(currentUserProvider);
 
     return Column(
       children: [
@@ -66,7 +69,12 @@ class _SalesHistoryPageState extends ConsumerState<SalesHistoryPage> {
               child: Text('No se pudo cargar el historial: $error'),
             ),
             data: (items) {
-              final filtered = _filter(items);
+              final visible = isAdmin
+                  ? items
+                  : items
+                        .where((sale) => sale.userId == user?.id)
+                        .toList();
+              final filtered = _filter(visible);
               if (filtered.isEmpty) {
                 return const Center(
                   child: AppText(

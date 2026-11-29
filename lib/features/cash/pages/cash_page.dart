@@ -11,6 +11,7 @@ import '../../../shared/widgets/atoms/app_card.dart';
 import '../../../shared/widgets/atoms/app_text.dart';
 import '../../../shared/widgets/atoms/app_text_field.dart';
 import '../../sales/models/sale.dart';
+import '../../auth/providers/auth_providers.dart';
 import '../models/cash_session.dart';
 import '../providers/cash_providers.dart';
 
@@ -58,6 +59,18 @@ class _CashPageState extends ConsumerState<CashPage> {
   }
 
   Future<void> _close(CashSessionSummary summary) async {
+    final isAdmin = ref.read(isAdminProvider);
+    final current = ref.read(currentUserProvider);
+    if (!isAdmin &&
+        summary.session.userId != null &&
+        summary.session.userId != current?.id) {
+      _show(
+        'Esta caja la abrió otro usuario. Pide a un administrador que la '
+        'cierre.',
+      );
+      return;
+    }
+
     final data = await showDialog<_CloseData>(
       context: context,
       builder: (context) => _CloseDialog(summary: summary),
@@ -374,7 +387,19 @@ class _CashPageState extends ConsumerState<CashPage> {
   }
 
   Widget _buildHistory(List<CashSession> sessions) {
-    final closed = sessions.where((session) => !session.isOpen).toList();
+    final isAdmin = ref.watch(isAdminProvider);
+    final currentUser = ref.watch(currentUserProvider);
+    final users = ref.watch(authControllerProvider).users;
+    final names = {
+      for (final user in users) user.id: user.name,
+    };
+    final closed = sessions
+        .where(
+          (session) =>
+              !session.isOpen &&
+              (isAdmin || session.userId == currentUser?.id),
+        )
+        .toList();
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -416,7 +441,8 @@ class _CashPageState extends ConsumerState<CashPage> {
                           ),
                           AppText(
                             'Esperado ${Money.usd(session.expectedUsd ?? 0)} · '
-                            'Contado ${Money.usd(session.countedUsd ?? 0)}',
+                            'Contado ${Money.usd(session.countedUsd ?? 0)}'
+                            '${isAdmin && session.userId != null && names[session.userId] != null ? ' · ${names[session.userId]}' : ''}',
                             variant: AppTextVariant.caption,
                             color: AppColors.textSecondary,
                           ),

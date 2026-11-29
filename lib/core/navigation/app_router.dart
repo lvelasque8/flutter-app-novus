@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/accounts/pages/account_detail_page.dart';
+import '../../features/auth/providers/auth_providers.dart';
 import '../../features/cash/pages/cash_page.dart';
 import '../../features/dashboard/pages/dashboard_page.dart';
 import '../../features/products/pages/product_form_page.dart';
@@ -26,6 +27,21 @@ class AppRoutes {
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: AppRoutes.home,
+    redirect: (context, state) {
+      final path = state.matchedLocation;
+      final adminOnly =
+          path == AppRoutes.settings ||
+          path == AppRoutes.reports ||
+          path.startsWith('/producto') ||
+          path.startsWith('/cuenta');
+      if (!adminOnly) return null;
+
+      final auth = ref.read(authControllerProvider);
+      if (auth.enabled && (auth.user == null || !auth.isAdmin)) {
+        return AppRoutes.home;
+      }
+      return null;
+    },
     routes: [
       GoRoute(
         path: AppRoutes.home,

@@ -191,7 +191,11 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           else
             for (final sale in recent)
               InkWell(
-                onTap: () => showSaleDetailDialog(context, sale),
+                onTap: () => showSaleDetailDialog(
+                  context,
+                  sale,
+                  sellerName: widget.data.userNameFor(sale.userId),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     vertical: AppSpacing.sm,

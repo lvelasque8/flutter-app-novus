@@ -14,6 +14,7 @@ import '../../../shared/widgets/atoms/app_text.dart';
 import '../../cash/models/cash_session.dart';
 import '../../cash/providers/cash_providers.dart';
 import '../../accounts/providers/account_providers.dart';
+import '../../auth/providers/auth_providers.dart';
 import '../../settings/models/business_settings.dart';
 import '../../settings/providers/settings_providers.dart';
 import '../providers/dashboard_providers.dart';
@@ -42,6 +43,7 @@ class DashboardPage extends ConsumerWidget {
     final businessName =
         settings.valueOrNull?.businessName ?? 'Mi negocio';
     final rate = settings.valueOrNull?.rateBs ?? 0;
+    final isAdmin = ref.watch(isAdminProvider);
 
     return dashboard.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -70,7 +72,7 @@ class DashboardPage extends ConsumerWidget {
             _buildHeader(context, businessName, settings.valueOrNull),
             const SizedBox(height: AppSpacing.md),
             _buildCashBanner(context, openCash.valueOrNull),
-            if (data.overdueCount > 0) ...[
+            if (isAdmin && data.overdueCount > 0) ...[
               const SizedBox(height: AppSpacing.md),
               _CollectionBanner(
                 count: data.overdueCount,
@@ -101,7 +103,7 @@ class DashboardPage extends ConsumerWidget {
                     SizedBox(
                       width: width,
                       child: _StatCard(
-                        title: 'Ventas de hoy',
+                        title: isAdmin ? 'Ventas de hoy' : 'Mis ventas de hoy',
                         value: Money.usd(data.todayTotal),
                         subtitle: rate > 0
                             ? Money.bs(data.todayTotal * rate)
@@ -111,44 +113,48 @@ class DashboardPage extends ConsumerWidget {
                         onTap: onSales,
                       ),
                     ),
-                    SizedBox(
-                      width: width,
-                      child: _StatCard(
-                        title: 'Cuentas por cobrar',
-                        value: Money.usd(data.receivable),
-                        subtitle: data.overdueCount > 0
-                            ? data.overdueCount == 1
-                                ? '1 vencida'
-                                : '${data.overdueCount} vencidas'
-                            : TextoPlural.de(
-                                data.openAccounts,
-                                'cuenta abierta',
-                                'cuentas abiertas',
-                              ),
-                        icon: Icons.receipt_long_outlined,
-                        color: AppColors.tertiary,
-                        onTap: onAccounts,
+                    if (isAdmin)
+                      SizedBox(
+                        width: width,
+                        child: _StatCard(
+                          title: 'Cuentas por cobrar',
+                          value: Money.usd(data.receivable),
+                          subtitle: data.overdueCount > 0
+                              ? data.overdueCount == 1
+                                  ? '1 vencida'
+                                  : '${data.overdueCount} vencidas'
+                              : TextoPlural.de(
+                                  data.openAccounts,
+                                  'cuenta abierta',
+                                  'cuentas abiertas',
+                                ),
+                          icon: Icons.receipt_long_outlined,
+                          color: AppColors.tertiary,
+                          onTap: onAccounts,
+                        ),
                       ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: _StatCard(
-                        title: 'Stock bajo',
-                        value: '${data.lowStock}',
-                        subtitle: data.outOfStock > 0
-                            ? '${data.outOfStock} agotados'
-                            : 'Productos por reponer',
-                        icon: Icons.inventory_2_outlined,
-                        color: data.lowStock > 0
-                            ? AppColors.warning
-                            : AppColors.secondary,
-                        onTap: onInventory,
+                    if (isAdmin)
+                      SizedBox(
+                        width: width,
+                        child: _StatCard(
+                          title: 'Stock bajo',
+                          value: '${data.lowStock}',
+                          subtitle: data.outOfStock > 0
+                              ? '${data.outOfStock} agotados'
+                              : 'Productos por reponer',
+                          icon: Icons.inventory_2_outlined,
+                          color: data.lowStock > 0
+                              ? AppColors.warning
+                              : AppColors.secondary,
+                          onTap: onInventory,
+                        ),
                       ),
-                    ),
                     SizedBox(
                       width: width,
                       child: _StatCard(
-                        title: 'Ventas registradas',
+                        title: isAdmin
+                            ? 'Ventas registradas'
+                            : 'Mis ventas',
                         value: '${data.todayCount}',
                         subtitle: 'Hoy',
                         icon: Icons.shopping_bag_outlined,
@@ -170,30 +176,33 @@ class DashboardPage extends ConsumerWidget {
                   icon: Icons.point_of_sale,
                   onPressed: onSell,
                 ),
-                AppButton(
-                  'Agregar producto',
-                  variant: AppButtonVariant.secondary,
-                  icon: Icons.add_box_outlined,
-                  onPressed: () => context.push(AppRoutes.productNew),
-                ),
-                AppButton(
-                  'Ver cuentas',
-                  variant: AppButtonVariant.secondary,
-                  icon: Icons.receipt_long_outlined,
-                  onPressed: onAccounts,
-                ),
+                if (isAdmin)
+                  AppButton(
+                    'Agregar producto',
+                    variant: AppButtonVariant.secondary,
+                    icon: Icons.add_box_outlined,
+                    onPressed: () => context.push(AppRoutes.productNew),
+                  ),
+                if (isAdmin)
+                  AppButton(
+                    'Ver cuentas',
+                    variant: AppButtonVariant.secondary,
+                    icon: Icons.receipt_long_outlined,
+                    onPressed: onAccounts,
+                  ),
                 AppButton(
                   'Caja',
                   variant: AppButtonVariant.secondary,
                   icon: Icons.point_of_sale_outlined,
                   onPressed: () => context.push(AppRoutes.cash),
                 ),
-                AppButton(
-                  'Reportes',
-                  variant: AppButtonVariant.secondary,
-                  icon: Icons.bar_chart_outlined,
-                  onPressed: onReports,
-                ),
+                if (isAdmin)
+                  AppButton(
+                    'Reportes',
+                    variant: AppButtonVariant.secondary,
+                    icon: Icons.bar_chart_outlined,
+                    onPressed: onReports,
+                  ),
               ],
             ),
             const SizedBox(height: AppSpacing.xl),

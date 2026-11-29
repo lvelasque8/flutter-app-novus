@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../auth/models/app_user.dart';
 import '../../sales/models/sale.dart';
 import '../models/cash_session.dart';
 
@@ -42,6 +43,7 @@ class CashRepository {
       openingUsd: openingUsd,
       notes: notes.isEmpty ? null : notes,
       status: 'abierta',
+      userId: SessionStore.userId,
     );
     await db.insert('cash_sessions', session.toMap());
     return session;
@@ -197,6 +199,7 @@ class CashRepository {
       differenceUsd: differenceUsd,
       notes: notes.isEmpty ? session.notes : notes,
       status: 'cerrada',
+      userId: session.userId,
     );
 
     await db.update(

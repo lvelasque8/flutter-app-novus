@@ -14,6 +14,7 @@ import '../../../shared/widgets/atoms/app_switch.dart';
 import '../../../shared/widgets/atoms/app_text.dart';
 import '../../../shared/widgets/atoms/app_text_field.dart';
 import '../../accounts/providers/account_providers.dart';
+import '../../auth/widgets/team_settings_card.dart';
 import '../../backup/data/backup_service.dart';
 import '../../cash/providers/cash_providers.dart';
 import '../../dashboard/providers/dashboard_providers.dart';
@@ -545,6 +546,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     PrinterSettingsCard(settings: value),
+                    const SizedBox(height: AppSpacing.lg),
+                    const TeamSettingsCard(),
                     const SizedBox(height: AppSpacing.lg),
                     const RemoteSyncCard(),
                     const SizedBox(height: AppSpacing.lg),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/navigation/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/providers/auth_providers.dart';
 import 'features/sync/providers/remote_sync_providers.dart';
 
 class NovusApp extends ConsumerStatefulWidget {
@@ -22,7 +23,10 @@ class _NovusAppState extends ConsumerState<NovusApp>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _sync = ref.read(remoteSyncControllerProvider.notifier);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _sync.start());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _sync.start();
+      ref.read(authControllerProvider.notifier).start();
+    });
   }
 
   @override

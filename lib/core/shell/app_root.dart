@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../features/auth/pages/lock_screen.dart';
+import '../../features/auth/providers/auth_providers.dart';
 import '../../features/settings/pages/onboarding_page.dart';
 import '../../features/settings/providers/settings_providers.dart';
 import '../../features/rates/providers/rate_providers.dart';
@@ -18,6 +20,11 @@ class AppRoot extends ConsumerWidget {
     // Intenta actualizar la tasa una vez al día sin bloquear la interfaz.
     ref.watch(rateAutoRefreshProvider);
     final settings = ref.watch(settingsProvider);
+    final auth = ref.watch(authControllerProvider);
+
+    if (auth.loading) {
+      return const _SplashScreen();
+    }
 
     return settings.when(
       loading: () => const _SplashScreen(),
@@ -28,6 +35,9 @@ class AppRoot extends ConsumerWidget {
       data: (value) {
         if (!value.onboarded) {
           return OnboardingPage(settings: value);
+        }
+        if (auth.locked) {
+          return const LockScreen();
         }
         return const MainShell();
       },

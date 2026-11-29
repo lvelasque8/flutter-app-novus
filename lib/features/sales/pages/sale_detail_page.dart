@@ -17,6 +17,7 @@ import '../../documents/receipt_pdf.dart';
 import '../../products/providers/product_providers.dart';
 import '../../reports/providers/reports_providers.dart';
 import '../../settings/providers/settings_providers.dart';
+import '../../auth/providers/auth_providers.dart';
 import '../../sync/providers/remote_sync_providers.dart';
 import '../data/sale_repository.dart';
 import '../models/sale.dart';
@@ -31,6 +32,8 @@ class SaleDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final saleAsync = ref.watch(saleByIdProvider(saleId));
     final settings = ref.watch(settingsProvider);
+    final isAdmin = ref.watch(isAdminProvider);
+    final users = ref.watch(authControllerProvider).users;
 
     return Scaffold(
       appBar: AppBar(
@@ -109,6 +112,12 @@ class SaleDetailPage extends ConsumerWidget {
           if (sale == null) {
             return const Center(child: Text('Venta no encontrada'));
           }
+          String? sellerName;
+          if (isAdmin && sale.userId != null) {
+            for (final user in users) {
+              if (user.id == sale.userId) sellerName = user.name;
+            }
+          }
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 860),
@@ -171,6 +180,11 @@ class SaleDetailPage extends ConsumerWidget {
                           label: 'Cliente',
                           value: sale.customerName ?? 'Consumidor final',
                         ),
+                        if (sellerName != null)
+                          _InfoRow(
+                            label: 'Vendedor',
+                            value: sellerName,
+                          ),
                         if (sale.payments.isEmpty) ...[
                           _InfoRow(
                             label: 'Forma de pago',
@@ -421,7 +435,7 @@ class SaleDetailPage extends ConsumerWidget {
                       printSaleReceipt(sale: sale, settings: business);
                     },
                   ),
-                  if (!sale.isCancelled) ...[
+                  if (!sale.isCancelled && isAdmin) ...[
                     if (sale.items.any(
                       (item) =>
                           sale.returnedQuantity(item.id) < item.quantity,

@@ -69,6 +69,7 @@ class RemoteSyncRepository {
 
   /// Orden de subida: primero catálogos y ventas, luego sus dependencias.
   static const List<String> _entities = [
+    'users',
     'products',
     'customers',
     'cash_sessions',
@@ -220,8 +221,7 @@ class RemoteSyncRepository {
         );
         if (data.isNotEmpty) {
           final payload = [
-            for (final row in data)
-              {...row, 'business_id': businessId},
+            for (final row in data) _payloadFor(entity, row, businessId),
           ];
           await client.from(entity).upsert(payload);
           uploaded += payload.length;
@@ -255,6 +255,20 @@ class RemoteSyncRepository {
     }
 
     return uploaded;
+  }
+
+  Map<String, Object?> _payloadFor(
+    String entity,
+    Map<String, Object?> row,
+    String businessId,
+  ) {
+    final payload = <String, Object?>{...row, 'business_id': businessId};
+    if (entity == 'users') {
+      // Los PIN nunca salen del dispositivo.
+      payload.remove('pin_hash');
+      payload.remove('pin_salt');
+    }
+    return payload;
   }
 
   Future<String> _deviceId() async {

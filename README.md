@@ -53,6 +53,11 @@ preparada para agregar sincronización en una fase posterior.
 - **Importar inventario desde Excel**: descarga la plantilla, revisa una vista
   previa y crea o actualiza productos por código de barras, SKU o nombre. El
   stock se ajusta con su movimiento registrado.
+- **Usuarios y PIN (opcional)**: activa el modo equipo y cada persona entra
+  con su PIN. Los cajeros ven solo Vender, su historial y Caja; el
+  administrador ve todo. Cada venta y turno de caja queda a nombre de quien lo
+  registró. El modo se puede dejar apagado para seguir usando la tablet como
+  antes.
 - **Panel remoto (solo consulta)**: sube los cambios a tu proyecto de Supabase
   y permite ver ventas, cuentas, inventario y caja desde el teléfono o la
   computadora. La tablet sigue siendo la única que vende y edita.
@@ -107,6 +112,23 @@ El APK queda en `build/app/outputs/flutter-apk/app-release.apk`.
 > credenciales de `android/key.properties`. Guarda ambos archivos: son
 > necesarios para publicar actualizaciones que conserven los datos instalados.
 
+## Modo equipo (usuarios y PIN)
+
+Es opcional y se activa en **Ajustes → Usuarios y PIN**:
+
+- La primera vez se crea el administrador y se muestra un **código de
+  recuperación** que hay que guardar.
+- Los cajeros solo ven **Inicio** (sus ventas), **Vender**, **Ventas** (solo las
+  suyas) y **Caja**. No ven Inventario, Cuentas, Reportes ni Ajustes.
+- Cada venta, abono y turno de caja guarda el usuario que lo hizo.
+- Para cambiar de usuario hay que cerrar la caja abierta.
+- Si se olvida el PIN de administrador, se restablece con el código de
+  recuperación.
+- Con el modo apagado, la app funciona como antes y no pide PIN.
+
+> Los PIN se guardan cifrados en la tablet y **nunca se suben** al panel. Al
+> panel solo viajan el nombre, el rol y quién hizo cada venta.
+
 ## Panel remoto (solo consulta)
 
 La tablet sube solo los cambios a Supabase (ventas, cuentas, inventario, caja y
@@ -160,9 +182,9 @@ lib/
 
 ## Base de datos
 
-Tablas principales: `products`, `inventory_movements`, `sales`, `sale_items`,
-`payments`, `sale_returns`, `sale_return_items`, `customers`, `accounts`,
-`account_payments`, `cash_sessions`, `settings` y `sync_queue`.
+Tablas principales: `users`, `products`, `inventory_movements`, `sales`,
+`sale_items`, `payments`, `sale_returns`, `sale_return_items`, `customers`,
+`accounts`, `account_payments`, `cash_sessions`, `settings` y `sync_queue`.
 
 `sync_queue` guarda qué filas cambiaron (altas, cambios y bajas) para subirlas
 al panel remoto sin enviar toda la base.

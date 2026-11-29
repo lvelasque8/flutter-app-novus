@@ -114,6 +114,9 @@ adb install -r dist/Novus-1.0.0-tablet.apk
     revisa la vista previa. Los productos existentes se actualizan por código
     de barras, SKU o nombre; los nuevos se crean. El stock queda con su
     movimiento de ajuste.
+20. **Ajustes → Usuarios y PIN** (opcional): activa el modo equipo, crea al
+    administrador y guarda el código de recuperación. Agrega cajeros y prueba
+    entrar con un PIN: verán solo Inicio, Vender, sus ventas y Caja.
 
 ## Qué funciona
 
@@ -140,13 +143,16 @@ adb install -r dist/Novus-1.0.0-tablet.apk
 - Inicio con ventas del día, cuentas pendientes y stock bajo.
 - Panel remoto de solo consulta (ventas, cuentas, inventario y caja) con
   sincronización de cambios a Supabase.
+- Modo equipo opcional: usuarios con PIN, roles de administrador y cajero,
+  ventas y caja atribuidas a cada persona.
 - Los datos quedan guardados en la tablet; la tasa se actualiza cuando hay conexión.
 
 ## Limitaciones de esta versión
 
 - Está pensada para **una sola caja/tablet**.
 - No emite facturación fiscal (SENIAT); solo documentos no fiscales.
-- La app no tiene bloqueo por PIN ni usuarios/roles.
+- El modo equipo (PIN y roles) es opcional y está pensado para esa misma
+  tablet; el desglose de reportes por vendedor queda pendiente.
 - El panel remoto es de **solo consulta**; para vender o editar se usa la tablet.
 - La sincronización entre varias cajas queda para una fase posterior.
 - Las devoluciones son por producto; no se puede anular una venta que ya tiene

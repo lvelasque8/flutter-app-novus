@@ -7,7 +7,11 @@ import '../../features/sales/models/sale.dart';
 import '../../shared/widgets/atoms/app_badge.dart';
 import '../../shared/widgets/atoms/app_text.dart';
 
-Future<void> showSaleDetailDialog(BuildContext context, Sale sale) {
+Future<void> showSaleDetailDialog(
+  BuildContext context,
+  Sale sale, {
+  String? sellerName,
+}) {
   return showDialog<void>(
     context: context,
     builder: (context) => Dialog(
@@ -40,6 +44,12 @@ Future<void> showSaleDetailDialog(BuildContext context, Sale sale) {
                 variant: AppTextVariant.bodySmall,
                 color: AppColors.textSecondary,
               ),
+              if (sellerName != null)
+                AppText(
+                  'Vendedor: $sellerName',
+                  variant: AppTextVariant.caption,
+                  color: AppColors.textHint,
+                ),
               const Divider(height: AppSpacing.xl),
               AppText(
                 'Productos',

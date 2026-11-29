@@ -41,7 +41,11 @@ class AdminCashPage extends StatelessWidget {
           )
         else ...[
           if (open.isNotEmpty) ...[
-            for (final session in open) _CashCard(session: session),
+            for (final session in open)
+              _CashCard(
+                session: session,
+                openedBy: data.userNameFor(session.userId),
+              ),
             const SizedBox(height: AppSpacing.lg),
           ],
           if (lastClosed.isNotEmpty) ...[
@@ -53,7 +57,10 @@ class AdminCashPage extends StatelessWidget {
             for (final session in lastClosed)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: _CashCard(session: session),
+                child: _CashCard(
+                  session: session,
+                  openedBy: data.userNameFor(session.userId),
+                ),
               ),
           ],
         ],
@@ -63,9 +70,10 @@ class AdminCashPage extends StatelessWidget {
 }
 
 class _CashCard extends StatelessWidget {
-  const _CashCard({required this.session});
+  const _CashCard({required this.session, this.openedBy});
 
   final CashSession session;
+  final String? openedBy;
 
   @override
   Widget build(BuildContext context) {
@@ -92,6 +100,12 @@ class _CashCard extends StatelessWidget {
                         'Cerrado ${Money.dateTime(session.closedAt!)}',
                         variant: AppTextVariant.caption,
                         color: AppColors.textSecondary,
+                      ),
+                    if (openedBy != null)
+                      AppText(
+                        'Abrió: $openedBy',
+                        variant: AppTextVariant.caption,
+                        color: AppColors.textHint,
                       ),
                   ],
                 ),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../accounts/models/account.dart';
 import '../../accounts/providers/account_providers.dart';
+import '../../auth/providers/auth_providers.dart';
 import '../../products/providers/product_providers.dart';
 import '../../sales/models/sale.dart';
 import '../../sales/providers/sale_providers.dart';
@@ -36,16 +37,18 @@ final dashboardProvider = FutureProvider<DashboardData>((ref) async {
   final salesRepo = ref.watch(saleRepositoryProvider);
   final productsRepo = ref.watch(productRepositoryProvider);
   final accountsRepo = ref.watch(accountRepositoryProvider);
+  final auth = ref.watch(authControllerProvider);
+  final cashierId = auth.enabled && !auth.isAdmin ? auth.user?.id : null;
 
   final results = await Future.wait([
-    salesRepo.todayTotal(),
-    salesRepo.todayCount(),
+    salesRepo.todayTotal(userId: cashierId),
+    salesRepo.todayCount(userId: cashierId),
     productsRepo.lowStockCount(),
     productsRepo.outOfStockCount(),
     accountsRepo.totalReceivable(),
     accountsRepo.openAccountsCount(),
     accountsRepo.listCollection(),
-    salesRepo.list(limit: 5, includeCancelled: false),
+    salesRepo.list(limit: 5, includeCancelled: false, userId: cashierId),
   ]);
 
   final collection = results[6] as List<CollectionGroup>;

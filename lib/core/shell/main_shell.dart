@@ -1,90 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/navigation/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../features/accounts/pages/accounts_page.dart';
+import '../../features/auth/providers/auth_providers.dart';
+import '../../features/auth/widgets/account_menu.dart';
 import '../../features/dashboard/pages/dashboard_page.dart';
 import '../../features/products/pages/inventory_page.dart';
 import '../../features/reports/pages/reports_page.dart';
 import '../../features/sales/pages/pos_page.dart';
 import '../../features/sales/pages/sales_history_page.dart';
 
-class MainShell extends StatefulWidget {
+class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key});
 
   @override
-  State<MainShell> createState() => _MainShellState();
+  ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
 
-  static const _destinations = [
-    NavigationRailDestination(
-      icon: Icon(Icons.dashboard_outlined),
-      selectedIcon: Icon(Icons.dashboard),
-      label: Text('Inicio'),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.point_of_sale_outlined),
-      selectedIcon: Icon(Icons.point_of_sale),
-      label: Text('Vender'),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.inventory_2_outlined),
-      selectedIcon: Icon(Icons.inventory_2),
-      label: Text('Inventario'),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.receipt_long_outlined),
-      selectedIcon: Icon(Icons.receipt_long),
-      label: Text('Cuentas'),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.history_outlined),
-      selectedIcon: Icon(Icons.history),
-      label: Text('Ventas'),
-    ),
-    NavigationRailDestination(
-      icon: Icon(Icons.bar_chart_outlined),
-      selectedIcon: Icon(Icons.bar_chart),
-      label: Text('Reportes'),
-    ),
+  static const _adminTabs = [
+    (icon: Icons.dashboard_outlined, selected: Icons.dashboard, label: 'Inicio'),
+    (icon: Icons.point_of_sale_outlined, selected: Icons.point_of_sale, label: 'Vender'),
+    (icon: Icons.inventory_2_outlined, selected: Icons.inventory_2, label: 'Inventario'),
+    (icon: Icons.receipt_long_outlined, selected: Icons.receipt_long, label: 'Cuentas'),
+    (icon: Icons.history_outlined, selected: Icons.history, label: 'Ventas'),
+    (icon: Icons.bar_chart_outlined, selected: Icons.bar_chart, label: 'Reportes'),
   ];
 
-  static const _bottomItems = [
-    NavigationDestination(
-      icon: Icon(Icons.dashboard_outlined),
-      selectedIcon: Icon(Icons.dashboard),
-      label: 'Inicio',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.point_of_sale_outlined),
-      selectedIcon: Icon(Icons.point_of_sale),
-      label: 'Vender',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.inventory_2_outlined),
-      selectedIcon: Icon(Icons.inventory_2),
-      label: 'Inventario',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.receipt_long_outlined),
-      selectedIcon: Icon(Icons.receipt_long),
-      label: 'Cuentas',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.history_outlined),
-      selectedIcon: Icon(Icons.history),
-      label: 'Ventas',
-    ),
-    NavigationDestination(
-      icon: Icon(Icons.bar_chart_outlined),
-      selectedIcon: Icon(Icons.bar_chart),
-      label: 'Reportes',
-    ),
+  static const _cashierTabs = [
+    (icon: Icons.dashboard_outlined, selected: Icons.dashboard, label: 'Inicio'),
+    (icon: Icons.point_of_sale_outlined, selected: Icons.point_of_sale, label: 'Vender'),
+    (icon: Icons.history_outlined, selected: Icons.history, label: 'Ventas'),
   ];
 
   void _select(int index) {
@@ -94,33 +46,42 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = ref.watch(isAdminProvider);
+    final tabs = isAdmin ? _adminTabs : _cashierTabs;
+    final index = _index.clamp(0, tabs.length - 1);
     final isTablet = MediaQuery.sizeOf(context).width >= 900;
 
-    final body = IndexedStack(
-      index: _index,
-      children: [
-        DashboardPage(
-          onSell: () => _select(1),
-          onInventory: () => _select(2),
-          onAccounts: () => _select(3),
-          onSales: () => _select(4),
-          onReports: () => _select(5),
-        ),
-        const POSPage(),
-        const InventoryPage(),
-        const AccountsPage(),
-        const SalesHistoryPage(),
-        const ReportsPage(embedded: true),
-      ],
-    );
+    final pages = isAdmin
+        ? <Widget>[
+            DashboardPage(
+              onSell: () => _select(1),
+              onInventory: () => _select(2),
+              onAccounts: () => _select(3),
+              onSales: () => _select(4),
+              onReports: () => _select(5),
+            ),
+            const POSPage(),
+            const InventoryPage(),
+            const AccountsPage(),
+            const SalesHistoryPage(),
+            const ReportsPage(embedded: true),
+          ]
+        : <Widget>[
+            DashboardPage(
+              onSell: () => _select(1),
+              onSales: () => _select(2),
+            ),
+            const POSPage(),
+            const SalesHistoryPage(),
+          ];
 
     if (isTablet) {
       return Scaffold(
-        appBar: _buildAppBar(context),
+        appBar: _buildAppBar(context, isAdmin),
         body: Row(
           children: [
             NavigationRail(
-              selectedIndex: _index,
+              selectedIndex: index,
               onDestinationSelected: _select,
               labelType: NavigationRailLabelType.all,
               backgroundColor: AppColors.surface,
@@ -137,38 +98,54 @@ class _MainShellState extends State<MainShell> {
                 padding: EdgeInsets.only(bottom: AppSpacing.lg),
                 child: _RailLogo(),
               ),
-              destinations: _destinations,
+              destinations: [
+                for (final tab in tabs)
+                  NavigationRailDestination(
+                    icon: Icon(tab.icon),
+                    selectedIcon: Icon(tab.selected),
+                    label: Text(tab.label),
+                  ),
+              ],
             ),
             const VerticalDivider(width: 1, color: AppColors.outlineVariant),
-            Expanded(child: body),
+            Expanded(child: IndexedStack(index: index, children: pages)),
           ],
         ),
       );
     }
 
     return Scaffold(
-      appBar: _buildAppBar(context),
-      body: body,
+      appBar: _buildAppBar(context, isAdmin),
+      body: IndexedStack(index: index, children: pages),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
+        selectedIndex: index,
         onDestinationSelected: _select,
-        destinations: _bottomItems,
+        destinations: [
+          for (final tab in tabs)
+            NavigationDestination(
+              icon: Icon(tab.icon),
+              selectedIcon: Icon(tab.selected),
+              label: tab.label,
+            ),
+        ],
         height: 68,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
       ),
     );
   }
 
-  AppBar _buildAppBar(BuildContext context) {
+  AppBar _buildAppBar(BuildContext context, bool isAdmin) {
     return AppBar(
       title: null,
       centerTitle: false,
       actions: [
-        IconButton(
-          tooltip: 'Ajustes',
-          onPressed: () => context.push(AppRoutes.settings),
-          icon: const Icon(Icons.settings_outlined),
-        ),
+        if (isAdmin)
+          IconButton(
+            tooltip: 'Ajustes',
+            onPressed: () => context.push(AppRoutes.settings),
+            icon: const Icon(Icons.settings_outlined),
+          ),
+        const AccountMenu(),
         const SizedBox(width: AppSpacing.sm),
       ],
     );

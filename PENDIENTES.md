@@ -114,8 +114,18 @@ Se aplicó en Reportes, Inicio (Ventas de hoy / Cuentas por cobrar), Ventas
 - El stock se ajusta con un movimiento `ajuste` (trazabilidad).
 - Los datos se replican al panel en la siguiente sincronización.
 
+### Usuarios, PIN y roles (modo equipo) — ✅
+
+- Interruptor en Ajustes; apagado la app funciona como antes.
+- Administrador y cajero, con PIN de 4 a 6 dígitos cifrado en la tablet.
+- El cajero solo ve Inicio, Vender, su historial y Caja.
+- Ventas, abonos y turnos de caja quedan asociados al usuario.
+- Código de recuperación para restablecer el PIN del administrador.
+- Los PIN nunca se sincronizan al panel.
+
 ## Pendiente
 
+- Reportes y caja por vendedor (hoy se guarda el usuario, falta el desglose).
 - Edición remota de catálogo y precios (siguiente fase del panel).
 - Sincronización en tiempo real entre varias cajas.
 - Usuarios y roles en el panel.
@@ -123,6 +133,5 @@ Se aplicó en Reportes, Inicio (Ventas de hoy / Cuentas por cobrar), Ventas
 - Gastos del negocio y compras a proveedores.
 - Notificaciones de cobranza en segundo plano.
 - Respaldo automático.
-- PIN/usuarios y roles en la tablet.
 - Impresión por USB/red (hoy solo Bluetooth).
 - Exportar inventario a Excel/CSV (la importación ya está).

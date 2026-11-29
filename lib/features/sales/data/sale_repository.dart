@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../accounts/models/account.dart';
+import '../../auth/models/app_user.dart';
 import '../models/sale.dart';
 
 class SaleLineInput {
@@ -210,6 +211,7 @@ class SaleRepository {
         'reference': reference,
         'status': status,
         'cash_session_id': cashSessionId,
+        'user_id': SessionStore.userId,
         'created_at': now.toIso8601String(),
       });
 
@@ -322,6 +324,7 @@ class SaleRepository {
         paymentMethod: paymentMethod,
         reference: reference,
         status: status,
+        userId: SessionStore.userId,
         createdAt: now,
         items: createdItems,
         payments: createdPayments,
@@ -334,11 +337,17 @@ class SaleRepository {
   Future<List<Sale>> list({
     int limit = 100,
     bool includeCancelled = true,
+    String? userId,
   }) async {
     final db = await AppDatabase.instance.database;
+    final conditions = <String>[
+      if (!includeCancelled) 'cancelled = 0',
+      if (userId != null) 'user_id = ?',
+    ];
     final rows = await db.query(
       'sales',
-      where: includeCancelled ? null : 'cancelled = 0',
+      where: conditions.isEmpty ? null : conditions.join(' AND '),
+      whereArgs: userId == null ? null : [userId],
       orderBy: 'created_at DESC',
       limit: limit,
     );
@@ -409,26 +418,28 @@ class SaleRepository {
     return getById(rows.first['id'] as String);
   }
 
-  Future<double> todayTotal() async {
+  Future<double> todayTotal({String? userId}) async {
     final db = await AppDatabase.instance.database;
     final start = DateTime.now();
     final startOfDay = DateTime(start.year, start.month, start.day);
     final result = await db.rawQuery(
       'SELECT COALESCE(SUM(total - refunded), 0) AS total FROM sales '
-      'WHERE created_at >= ? AND cancelled = 0',
-      [startOfDay.toIso8601String()],
+      'WHERE created_at >= ? AND cancelled = 0'
+      '${userId == null ? '' : ' AND user_id = ?'}',
+      [startOfDay.toIso8601String(), if (userId != null) userId],
     );
     return ((result.first['total'] as num?) ?? 0).toDouble();
   }
 
-  Future<int> todayCount() async {
+  Future<int> todayCount({String? userId}) async {
     final db = await AppDatabase.instance.database;
     final start = DateTime.now();
     final startOfDay = DateTime(start.year, start.month, start.day);
     final result = await db.rawQuery(
       'SELECT COUNT(*) AS total FROM sales '
-      'WHERE created_at >= ? AND cancelled = 0',
-      [startOfDay.toIso8601String()],
+      'WHERE created_at >= ? AND cancelled = 0'
+      '${userId == null ? '' : ' AND user_id = ?'}',
+      [startOfDay.toIso8601String(), if (userId != null) userId],
     );
     return Sqflite.firstIntValue(result) ?? 0;
   }

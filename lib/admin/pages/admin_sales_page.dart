@@ -81,7 +81,11 @@ class _AdminSalesPageState extends State<AdminSalesPage> {
                 )
               : Column(
                   children: [
-                    for (final sale in sales) _SaleRow(sale: sale),
+                    for (final sale in sales)
+                      _SaleRow(
+                        sale: sale,
+                        sellerName: widget.data.userNameFor(sale.userId),
+                      ),
                   ],
                 ),
         ),
@@ -91,15 +95,20 @@ class _AdminSalesPageState extends State<AdminSalesPage> {
 }
 
 class _SaleRow extends StatelessWidget {
-  const _SaleRow({required this.sale});
+  const _SaleRow({required this.sale, this.sellerName});
 
   final Sale sale;
+  final String? sellerName;
 
   @override
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 700;
     return InkWell(
-      onTap: () => showSaleDetailDialog(context, sale),
+      onTap: () => showSaleDetailDialog(
+        context,
+        sale,
+        sellerName: sellerName,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
@@ -148,7 +157,8 @@ class _SaleRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   AppText(
                     '${Money.dateTime(sale.createdAt)} · '
-                    '${sale.customerName ?? 'Sin cliente'}',
+                    '${sale.customerName ?? 'Sin cliente'}'
+                    '${sellerName == null ? '' : ' · $sellerName'}',
                     variant: AppTextVariant.caption,
                     color: AppColors.textSecondary,
                   ),
