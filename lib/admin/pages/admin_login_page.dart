@@ -64,7 +64,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.transparent,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -84,7 +84,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                   child: const Text(
                     'N',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.onPrimary,
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
                     ),

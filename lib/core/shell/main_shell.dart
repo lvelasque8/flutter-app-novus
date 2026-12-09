@@ -84,14 +84,22 @@ class _MainShellState extends ConsumerState<MainShell> {
               selectedIndex: index,
               onDestinationSelected: _select,
               labelType: NavigationRailLabelType.all,
-              backgroundColor: AppColors.surface,
+              backgroundColor: AppColors.surfaceDark,
               indicatorColor: AppColors.primaryContainer,
               selectedIconTheme: const IconThemeData(
                 color: AppColors.primary,
               ),
+              unselectedIconTheme: const IconThemeData(
+                color: AppColors.textHint,
+              ),
               selectedLabelTextStyle: const TextStyle(
-                color: AppColors.primary,
+                color: AppColors.primaryLight,
                 fontWeight: FontWeight.w700,
+                fontSize: 12,
+              ),
+              unselectedLabelTextStyle: const TextStyle(
+                color: AppColors.textHint,
+                fontWeight: FontWeight.w500,
                 fontSize: 12,
               ),
               leading: const Padding(

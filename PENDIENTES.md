@@ -125,6 +125,7 @@ Se aplicó en Reportes, Inicio (Ventas de hoy / Cuentas por cobrar), Ventas
 
 ## Pendiente
 
+- Actualizar las capturas de la demo al tema oscuro.
 - Reportes y caja por vendedor (hoy se guarda el usuario, falta el desglose).
 - Edición remota de catálogo y precios (siguiente fase del panel).
 - Sincronización en tiempo real entre varias cajas.

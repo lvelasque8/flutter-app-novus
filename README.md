@@ -6,6 +6,9 @@ Novus es una aplicación de punto de venta para una sola caja, pensada para
 usarse en una tablet Android. Guarda todo en el dispositivo (SQLite) y está
 preparada para agregar sincronización en una fase posterior.
 
+La interfaz usa un tema oscuro con acento cyan, pensado para uso prolongado en
+mostrador y con buena legibilidad en tablet y teléfono.
+
 ## Funcionalidad de esta primera versión
 
 - **Inventario**: alta, edición, búsqueda por nombre/código/categoría,

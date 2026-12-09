@@ -135,7 +135,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surfaceContainer,
+      backgroundColor: AppColors.transparent,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

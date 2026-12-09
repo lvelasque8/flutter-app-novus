@@ -49,11 +49,12 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cardStyle.color,
         borderRadius: _getBorderRadius(),
+        border: Border.all(color: AppColors.outline),
         boxShadow: [
           BoxShadow(
-            color: cardStyle.shadowColor.withOpacity(0.15),
-            blurRadius: 8.0,
-            offset: const Offset(0, 2),
+            color: cardStyle.shadowColor.withValues(alpha: 0.35),
+            blurRadius: 12.0,
+            offset: const Offset(0, 4),
             spreadRadius: 0,
           ),
         ],

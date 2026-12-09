@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/config/remote_config.dart';
+import '../core/theme/app_background.dart';
 import '../core/theme/app_theme.dart';
 import 'pages/admin_login_page.dart';
 import 'pages/admin_shell.dart';
@@ -19,7 +20,12 @@ class AdminApp extends ConsumerWidget {
     return MaterialApp(
       title: 'Novus · Panel',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: AppTheme.darkTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.dark,
+      builder: (context, child) => AppBackground(
+        child: child ?? const SizedBox.shrink(),
+      ),
       locale: const Locale('es', 'VE'),
       supportedLocales: const [
         Locale('es', 'VE'),

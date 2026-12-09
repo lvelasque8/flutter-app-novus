@@ -179,7 +179,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
                 onDestinationSelected: (value) =>
                     setState(() => _index = value),
                 labelType: NavigationRailLabelType.all,
-                backgroundColor: AppColors.surface,
+                backgroundColor: AppColors.surfaceDark,
                 destinations: [
                   for (final destination in _destinations)
                     NavigationRailDestination(

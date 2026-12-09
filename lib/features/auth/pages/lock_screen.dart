@@ -232,7 +232,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
         (users.length == 1 ? users.first : null);
 
     return Scaffold(
-      backgroundColor: AppColors.surfaceContainer,
+      backgroundColor: AppColors.transparent,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -253,7 +253,7 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                     child: const Text(
                       'N',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.onPrimary,
                         fontSize: 26,
                         fontWeight: FontWeight.w800,
                       ),
@@ -540,7 +540,7 @@ class _KeyButton extends StatelessWidget {
                   ? Icon(
                       icon,
                       color: filled && enabled
-                          ? Colors.white
+                          ? AppColors.onPrimary
                           : (enabled
                                 ? AppColors.textPrimary
                                 : AppColors.textHint),

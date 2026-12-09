@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import 'app_text.dart';
 
 class AppSwitch extends StatelessWidget {
@@ -26,7 +25,6 @@ class AppSwitch extends StatelessWidget {
         Switch(
           value: value,
           onChanged: enabled ? onChanged : null,
-          activeColor: AppColors.primary,
         ),
       ],
     );

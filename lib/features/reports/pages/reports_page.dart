@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/texto_plural.dart';
 import '../../../shared/widgets/atoms/app_card.dart';
+import '../../../shared/widgets/atoms/app_gradient_bar.dart';
 import '../../../shared/widgets/atoms/app_text.dart';
 import '../../sales/models/sale.dart';
 import '../models/reports_data.dart';
@@ -327,13 +328,8 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: maxTotal == 0 ? 0 : method.totalUsd / maxTotal,
-                      minHeight: 6,
-                      backgroundColor: AppColors.surfaceContainer,
-                    ),
+                  AppGradientBar(
+                    value: maxTotal == 0 ? 0 : method.totalUsd / maxTotal,
                   ),
                 ],
               ),
@@ -459,7 +455,7 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                         Container(
                           height: 110 * height,
                           decoration: BoxDecoration(
-                            color: AppColors.primary.withValues(alpha: 0.75),
+                            gradient: AppColors.chartGradient,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),

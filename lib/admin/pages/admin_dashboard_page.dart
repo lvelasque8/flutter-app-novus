@@ -7,6 +7,7 @@ import '../../features/sales/models/sale.dart';
 import '../../shared/widgets/atoms/app_badge.dart';
 import '../../shared/widgets/atoms/app_button.dart';
 import '../../shared/widgets/atoms/app_card.dart';
+import '../../shared/widgets/atoms/app_gradient_bar.dart';
 import '../../shared/widgets/atoms/app_text.dart';
 import '../data/admin_repository.dart';
 import '../widgets/admin_common.dart';
@@ -315,13 +316,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: max == 0 ? 0 : entry.value.abs() / max,
-                        minHeight: 6,
-                        backgroundColor: AppColors.surfaceContainerHigh,
-                      ),
+                    AppGradientBar(
+                      value: max == 0 ? 0 : entry.value.abs() / max,
                     ),
                   ],
                 ),

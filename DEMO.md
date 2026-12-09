@@ -2,6 +2,9 @@
 
 ## Capturas
 
+> Las capturas siguientes corresponden a una versión anterior con tema claro.
+> La interfaz actual usa el tema oscuro con acento cyan.
+
 | Inicio | Vender |
 |---|---|
 | ![Inicio](docs/screenshots/01-inicio.png) | ![Vender](docs/screenshots/02-vender.png) |
