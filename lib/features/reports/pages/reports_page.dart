@@ -216,6 +216,8 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
           },
         ),
         const SizedBox(height: AppSpacing.lg),
+        _buildSellers(data),
+        const SizedBox(height: AppSpacing.lg),
         LayoutBuilder(
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 800;
@@ -245,6 +247,111 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
           _buildDaily(data),
         ],
       ],
+    );
+  }
+
+  Widget _buildSellers(ReportsData data) {
+    final sellers = data.bySeller;
+    var max = 0.0;
+    for (final seller in sellers) {
+      if (seller.totalUsd > max) max = seller.totalUsd;
+    }
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: AppText(
+                  'Ventas por vendedor',
+                  variant: AppTextVariant.titleLarge,
+                ),
+              ),
+              AppText(
+                TextoPlural.de(sellers.length, 'vendedor', 'vendedores'),
+                variant: AppTextVariant.caption,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (sellers.isEmpty)
+            const AppText(
+              'No hay ventas con usuario en este período.',
+              variant: AppTextVariant.bodySmall,
+              color: AppColors.textSecondary,
+            )
+          else
+            for (final seller in sellers)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 16,
+                          backgroundColor: AppColors.primaryContainer,
+                          child: Text(
+                            seller.name.trim().isEmpty
+                                ? '?'
+                                : seller.name.trim()[0].toUpperCase(),
+                            style: const TextStyle(
+                              color: AppColors.onPrimaryContainer,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AppText(
+                                seller.name,
+                                variant: AppTextVariant.titleSmall,
+                              ),
+                              AppText(
+                                '${TextoPlural.de(seller.count, 'venta', 'ventas')}'
+                                '${seller.refunded > 0.005 ? ' · -${Money.usd(seller.refunded)} devuelto' : ''}',
+                                variant: AppTextVariant.caption,
+                                color: seller.refunded > 0.005
+                                    ? AppColors.error
+                                    : AppColors.textSecondary,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            AppText(
+                              Money.usd(seller.totalUsd),
+                              variant: AppTextVariant.titleSmall,
+                            ),
+                            AppText(
+                              Money.bs(seller.totalBs),
+                              variant: AppTextVariant.caption,
+                              color: AppColors.textHint,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    AppGradientBar(
+                      value: max == 0 ? 0 : seller.totalUsd / max,
+                    ),
+                  ],
+                ),
+              ),
+        ],
+      ),
     );
   }
 

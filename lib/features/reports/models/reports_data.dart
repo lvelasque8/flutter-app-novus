@@ -114,6 +114,25 @@ class ReportDailyTotal {
   final int count;
 }
 
+class ReportSellerTotal {
+  const ReportSellerTotal({
+    required this.userId,
+    required this.name,
+    required this.count,
+    required this.totalUsd,
+    required this.totalBs,
+    required this.refunded,
+  });
+
+  /// Nulo para ventas antiguas o registradas sin usuario.
+  final String? userId;
+  final String name;
+  final int count;
+  final double totalUsd;
+  final double totalBs;
+  final double refunded;
+}
+
 class ReportsData {
   const ReportsData({
     required this.range,
@@ -121,6 +140,7 @@ class ReportsData {
     required this.byMethod,
     required this.topProducts,
     required this.daily,
+    this.bySeller = const [],
   });
 
   final ReportRange range;
@@ -128,4 +148,5 @@ class ReportsData {
   final List<ReportMethodTotal> byMethod;
   final List<ReportProductTotal> topProducts;
   final List<ReportDailyTotal> daily;
+  final List<ReportSellerTotal> bySeller;
 }

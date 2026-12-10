@@ -192,6 +192,23 @@ class ReportsRepository {
       [start, end],
     );
 
+    final sellerRows = await db.rawQuery(
+      '''
+      SELECT s.user_id AS user_id,
+             u.name AS seller_name,
+             COUNT(*) AS count,
+             COALESCE(SUM(s.total - s.refunded), 0) AS total,
+             COALESCE(SUM(s.total_bs - s.refunded_bs), 0) AS total_bs,
+             COALESCE(SUM(s.refunded), 0) AS refunded
+      FROM sales s
+      LEFT JOIN users u ON u.id = s.user_id
+      WHERE s.created_at >= ? AND s.created_at < ? AND s.cancelled = 0
+      GROUP BY s.user_id
+      ORDER BY total DESC
+      ''',
+      [start, end],
+    );
+
     return ReportsData(
       range: range,
       summary: ReportSummary(
@@ -205,6 +222,18 @@ class ReportsRepository {
         cost: cost,
       ),
       byMethod: methodTotals,
+      bySeller: sellerRows.map((row) {
+        final userId = row['user_id'] as String?;
+        final name = (row['seller_name'] as String?)?.trim();
+        return ReportSellerTotal(
+          userId: userId,
+          name: name == null || name.isEmpty ? 'Sin usuario' : name,
+          count: ((row['count'] as num?) ?? 0).toInt(),
+          totalUsd: ((row['total'] as num?) ?? 0).toDouble(),
+          totalBs: ((row['total_bs'] as num?) ?? 0).toDouble(),
+          refunded: ((row['refunded'] as num?) ?? 0).toDouble(),
+        );
+      }).toList(),
       topProducts: topProducts.take(10).toList(),
       daily: dailyRows.map((row) {
         final day = DateTime.tryParse((row['day'] as String?) ?? '');

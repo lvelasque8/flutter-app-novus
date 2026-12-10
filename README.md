@@ -47,10 +47,11 @@ mostrador y con buena legibilidad en tablet y teléfono.
 - **Impresión térmica Bluetooth**: ticket ESC/POS directo en impresoras de
   58 mm u 80 mm, con prueba de impresión desde Ajustes.
 - **Cierre de caja**: apertura con fondo, ventas del turno, efectivo esperado
-  en Bs/USD, conteo físico y diferencia.
+  en Bs/USD, conteo físico y diferencia. El administrador puede filtrar el
+  historial por vendedor.
 - **Reportes por fecha**: ventas y montos cobrados por método de pago
   (Punto de venta, Efectivo Bs/USD, Pago Móvil, transferencia y fiado),
-  productos más vendidos y ventas por día.
+  ventas por vendedor, productos más vendidos y ventas por día.
 - **Respaldo y restauración**: exporta la base por el menú de compartir y
   restaura un archivo `.db` desde Ajustes.
 - **Importar inventario desde Excel**: descarga la plantilla, revisa una vista

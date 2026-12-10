@@ -95,11 +95,12 @@ adb install -r dist/Novus-1.0.0-tablet.apk
 11. **Ventas → venta → Imprimir / compartir nota**: genera el PDF con la leyenda
     “DOCUMENTO NO FISCAL”.
 12. **Inicio → Caja**: abre la caja con el fondo inicial, vende y luego ciérrala
-    contando el efectivo en Bs y USD. La diferencia queda en el historial.
+    contando el efectivo en Bs y USD. La diferencia queda en el historial; el
+    administrador puede filtrar los cierres por vendedor.
 13. **Inicio → Reportes**: cambia entre Hoy, 7 días, Este mes o un rango
-    personalizado. Verás el total vendido, las devoluciones restadas y las
-    ventas registradas, con el desglose por método de pago (Punto de venta,
-    Efectivo Bs/USD, Pago Móvil, transferencia y fiado), además de los productos
+    personalizado. Verás el total vendido, las devoluciones restadas, las
+    ventas por vendedor y las ventas registradas, con el desglose por método de
+    pago (Punto de venta, Efectivo Bs/USD, Pago Móvil, transferencia y fiado), además de los productos
     más vendidos.
 14. **Ajustes → Actualizar BCV**: trae la tasa oficial del día. También se
     intenta actualizar sola al abrir la app.

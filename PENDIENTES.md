@@ -127,10 +127,15 @@ Se aplicó en Reportes, Inicio (Ventas de hoy / Cuentas por cobrar), Ventas
 - Código de recuperación para restablecer el PIN del administrador.
 - Los PIN nunca se sincronizan al panel.
 
+### Reportes y caja por vendedor — ✅
+
+- Reportes muestra ventas por vendedor: cantidad, neto y devoluciones.
+- Caja permite filtrar los cierres por vendedor y muestra el total del filtro.
+- El turno abierto indica quién lo abrió.
+
 ## Pendiente
 
 - Actualizar las capturas de la demo al tema oscuro.
-- Reportes y caja por vendedor (hoy se guarda el usuario, falta el desglose).
 - Edición remota de catálogo y precios (siguiente fase del panel).
 - Sincronización en tiempo real entre varias cajas.
 - Entradas y ajustes de inventario con historial.

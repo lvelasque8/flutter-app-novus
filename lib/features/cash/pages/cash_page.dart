@@ -28,6 +28,7 @@ class _CashPageState extends ConsumerState<CashPage> {
   final _openingUsd = TextEditingController();
   final _notes = TextEditingController();
   bool _working = false;
+  String? _userFilter;
 
   @override
   void dispose() {
@@ -286,6 +287,13 @@ class _CashPageState extends ConsumerState<CashPage> {
     CashSession session,
     CashSessionSummary? summary,
   ) {
+    final users = ref.watch(authControllerProvider).users;
+    String? opener;
+    if (session.userId != null) {
+      for (final user in users) {
+        if (user.id == session.userId) opener = user.name;
+      }
+    }
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
@@ -312,7 +320,8 @@ class _CashPageState extends ConsumerState<CashPage> {
           ),
           const SizedBox(height: AppSpacing.sm),
           AppText(
-            'Desde ${Money.dateTime(session.openedAt)}',
+            'Desde ${Money.dateTime(session.openedAt)}'
+            '${opener == null ? '' : ' · Abrió: $opener'}',
             variant: AppTextVariant.bodySmall,
             color: AppColors.textSecondary,
           ),
@@ -398,28 +407,92 @@ class _CashPageState extends ConsumerState<CashPage> {
     final names = {
       for (final user in users) user.id: user.name,
     };
-    final closed = sessions
+    final closedAll = sessions
         .where(
           (session) =>
               !session.isOpen &&
               (canViewAll || session.userId == currentUser?.id),
         )
         .toList();
+
+    final options = <String, String>{};
+    if (canViewAll) {
+      for (final session in closedAll) {
+        final id = session.userId ?? 'none';
+        options.putIfAbsent(
+          id,
+          () => session.userId == null
+              ? 'Sin usuario'
+              : (names[session.userId] ?? 'Usuario'),
+        );
+      }
+    }
+
+    final filter = _userFilter != null && options.containsKey(_userFilter)
+        ? _userFilter
+        : null;
+    final closed = closedAll.where((session) {
+      if (filter == null) return true;
+      if (filter == 'none') return session.userId == null;
+      return session.userId == filter;
+    }).toList();
+    final difference = closed.fold<double>(
+      0,
+      (sum, session) => sum + (session.differenceUsd ?? 0),
+    );
+
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const AppText(
-            'Historial de cierres',
-            variant: AppTextVariant.titleLarge,
+          Row(
+            children: [
+              const Expanded(
+                child: AppText(
+                  'Historial de cierres',
+                  variant: AppTextVariant.titleLarge,
+                ),
+              ),
+              if (canViewAll && closed.isNotEmpty)
+                AppText(
+                  '${closed.length} cierres · ${Money.usd(difference)}',
+                  variant: AppTextVariant.caption,
+                  color: difference.abs() < 0.005
+                      ? AppColors.success
+                      : AppColors.error,
+                ),
+            ],
           ),
+          if (canViewAll && options.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.xs,
+              children: [
+                ChoiceChip(
+                  label: const Text('Todos'),
+                  selected: filter == null,
+                  onSelected: (_) => setState(() => _userFilter = null),
+                ),
+                for (final entry in options.entries)
+                  ChoiceChip(
+                    label: Text(entry.value),
+                    selected: filter == entry.key,
+                    onSelected: (_) =>
+                        setState(() => _userFilter = entry.key),
+                  ),
+              ],
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           if (closed.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
               child: AppText(
-                'Todavía no hay cierres de caja.',
+                closedAll.isEmpty
+                    ? 'Todavía no hay cierres de caja.'
+                    : 'Sin cierres para este usuario.',
                 variant: AppTextVariant.bodySmall,
                 color: AppColors.textSecondary,
               ),
