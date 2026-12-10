@@ -101,8 +101,9 @@ Se aplicó en Reportes, Inicio (Ventas de hoy / Cuentas por cobrar), Ventas
 - La tablet sube solo los cambios a Supabase (`sync_queue` con triggers).
 - Sincroniza al abrir, cada 10 minutos, al volver a la app, tras una venta o
   abono y con el botón **Sincronizar ahora**.
-- Panel web con Inicio, Ventas, Cuentas, Inventario y Caja.
+- Panel web con Inicio, Ventas, Cuentas, Inventario, Caja y Equipo.
 - Login con la cuenta del dueño y permisos por fila (RLS).
+- Pestaña **Equipo**: usuarios, rol y permisos efectivos de cada uno.
 - La tablet sigue siendo la única que vende y edita.
 
 ### Importar inventario desde Excel — ✅
@@ -132,7 +133,6 @@ Se aplicó en Reportes, Inicio (Ventas de hoy / Cuentas por cobrar), Ventas
 - Reportes y caja por vendedor (hoy se guarda el usuario, falta el desglose).
 - Edición remota de catálogo y precios (siguiente fase del panel).
 - Sincronización en tiempo real entre varias cajas.
-- Usuarios y roles en el panel.
 - Entradas y ajustes de inventario con historial.
 - Gastos del negocio y compras a proveedores.
 - Notificaciones de cobranza en segundo plano.

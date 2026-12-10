@@ -111,8 +111,9 @@ adb install -r dist/Novus-1.0.0-tablet.apk
     Android, elígela, selecciona 58/80 mm y usa **Imprimir prueba**. Luego, al
     cobrar, aparece **Imprimir ticket**.
 18. **Ajustes → Panel remoto**: conecta la tablet con la cuenta del dueño y
-    consulta ventas, cuentas, inventario y caja desde el teléfono o la
-    computadora. Es de solo lectura: para vender o editar se usa la tablet.
+    consulta ventas, cuentas, inventario, caja y el equipo (roles y permisos)
+    desde el teléfono o la computadora. Es de solo lectura: para vender o
+    editar se usa la tablet.
 19. **Inventario → Importar Excel**: descarga la plantilla, elige el archivo y
     revisa la vista previa. Los productos existentes se actualizan por código
     de barras, SKU o nombre; los nuevos se crean. El stock queda con su

@@ -62,8 +62,9 @@ mostrador y con buena legibilidad en tablet y teléfono.
   registró. El modo se puede dejar apagado para seguir usando la tablet como
   antes.
 - **Panel remoto (solo consulta)**: sube los cambios a tu proyecto de Supabase
-  y permite ver ventas, cuentas, inventario y caja desde el teléfono o la
-  computadora. La tablet sigue siendo la única que vende y edita.
+  y permite ver ventas, cuentas, inventario, caja y el equipo (usuarios, rol y
+  permisos) desde el teléfono o la computadora. La tablet sigue siendo la única
+  que vende y edita.
 - **Tasa BCV automática**: consulta la tasa oficial del día al abrir la app,
   con la API como respaldo y opción manual para ajustarla.
 - **Inicio**: ventas del día, cuentas por cobrar, stock bajo y últimas ventas.
@@ -160,6 +161,8 @@ powershell -ExecutionPolicy Bypass -File tools/empaquetar-panel.ps1
 El ZIP queda en `dist/novus-panel.zip`.
 
 El detalle paso a paso está en [`supabase/README.md`](supabase/README.md).
+El panel incluye una pestaña **Equipo** con los usuarios, su rol y los permisos
+efectivos de cada uno.
 
 ## Estructura
 

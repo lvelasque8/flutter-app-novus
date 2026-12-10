@@ -16,6 +16,7 @@ import 'admin_cash_page.dart';
 import 'admin_dashboard_page.dart';
 import 'admin_inventory_page.dart';
 import 'admin_sales_page.dart';
+import 'admin_team_page.dart';
 
 class AdminShell extends ConsumerStatefulWidget {
   const AdminShell({super.key});
@@ -61,6 +62,11 @@ class _AdminShellState extends ConsumerState<AdminShell> {
       label: 'Inventario',
     ),
     (icon: Icons.point_of_sale_outlined, selected: Icons.point_of_sale, label: 'Caja'),
+    (
+      icon: Icons.group_outlined,
+      selected: Icons.group,
+      label: 'Equipo',
+    ),
   ];
 
   void _refresh() => ref.invalidate(adminDataProvider);
@@ -159,6 +165,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
               selectedIndex: _index,
               onDestinationSelected: (value) =>
                   setState(() => _index = value),
+              labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
               destinations: [
                 for (final destination in _destinations)
                   NavigationDestination(
@@ -230,6 +237,8 @@ class _AdminShellState extends ConsumerState<AdminShell> {
         return AdminInventoryPage(data: data);
       case 4:
         return AdminCashPage(data: data);
+      case 5:
+        return AdminTeamPage(data: data);
       default:
         return AdminDashboardPage(
           data: data,
