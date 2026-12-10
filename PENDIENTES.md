@@ -120,6 +120,9 @@ Se aplicó en Reportes, Inicio (Ventas de hoy / Cuentas por cobrar), Ventas
 - Administrador y cajero, con PIN de 4 a 6 dígitos cifrado en la tablet.
 - El cajero solo ve Inicio, Vender, su historial y Caja.
 - Ventas, abonos y turnos de caja quedan asociados al usuario.
+- **Permisos por usuario**: el administrador puede activar o quitar vender,
+  historial completo, devoluciones, anulaciones, caja, inventario, cuentas,
+  reportes, ajustes y usuarios. El rol sirve como base.
 - Código de recuperación para restablecer el PIN del administrador.
 - Los PIN nunca se sincronizan al panel.
 

@@ -14,6 +14,7 @@ import '../../../shared/widgets/atoms/app_text.dart';
 import '../../cash/models/cash_session.dart';
 import '../../cash/providers/cash_providers.dart';
 import '../../accounts/providers/account_providers.dart';
+import '../../auth/models/app_permission.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../settings/models/business_settings.dart';
 import '../../settings/providers/settings_providers.dart';
@@ -43,7 +44,21 @@ class DashboardPage extends ConsumerWidget {
     final businessName =
         settings.valueOrNull?.businessName ?? 'Mi negocio';
     final rate = settings.valueOrNull?.rateBs ?? 0;
-    final isAdmin = ref.watch(isAdminProvider);
+    final auth = ref.watch(authControllerProvider);
+    final canSell = ref.watch(canProvider(AppPermissions.salesCreate));
+    final canSalesHistory = ref.watch(
+      canProvider(AppPermissions.salesHistory),
+    );
+    final canAccounts = ref.watch(canProvider(AppPermissions.accountsView));
+    final canInventory = ref.watch(canProvider(AppPermissions.inventoryView));
+    final canEditInventory = ref.watch(
+      canProvider(AppPermissions.inventoryEdit),
+    );
+    final canCash = ref.watch(canProvider(AppPermissions.cashUse));
+    final canReports = ref.watch(canProvider(AppPermissions.reportsView));
+    final canViewAllSales =
+        !auth.enabled ||
+        AppPermissions.can(auth.user, AppPermissions.salesViewAll);
 
     return dashboard.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -71,8 +86,8 @@ class DashboardPage extends ConsumerWidget {
           children: [
             _buildHeader(context, businessName, settings.valueOrNull),
             const SizedBox(height: AppSpacing.md),
-            _buildCashBanner(context, openCash.valueOrNull),
-            if (isAdmin && data.overdueCount > 0) ...[
+            if (canCash) _buildCashBanner(context, openCash.valueOrNull),
+            if (canAccounts && data.overdueCount > 0) ...[
               const SizedBox(height: AppSpacing.md),
               _CollectionBanner(
                 count: data.overdueCount,
@@ -103,7 +118,9 @@ class DashboardPage extends ConsumerWidget {
                     SizedBox(
                       width: width,
                       child: _StatCard(
-                        title: isAdmin ? 'Ventas de hoy' : 'Mis ventas de hoy',
+                        title: canViewAllSales
+                            ? 'Ventas de hoy'
+                            : 'Mis ventas de hoy',
                         value: Money.usd(data.todayTotal),
                         subtitle: rate > 0
                             ? Money.bs(data.todayTotal * rate)
@@ -113,7 +130,7 @@ class DashboardPage extends ConsumerWidget {
                         onTap: onSales,
                       ),
                     ),
-                    if (isAdmin)
+                    if (canAccounts)
                       SizedBox(
                         width: width,
                         child: _StatCard(
@@ -133,7 +150,7 @@ class DashboardPage extends ConsumerWidget {
                           onTap: onAccounts,
                         ),
                       ),
-                    if (isAdmin)
+                    if (canInventory)
                       SizedBox(
                         width: width,
                         child: _StatCard(
@@ -152,7 +169,7 @@ class DashboardPage extends ConsumerWidget {
                     SizedBox(
                       width: width,
                       child: _StatCard(
-                        title: isAdmin
+                        title: canViewAllSales
                             ? 'Ventas registradas'
                             : 'Mis ventas',
                         value: '${data.todayCount}',
@@ -171,32 +188,34 @@ class DashboardPage extends ConsumerWidget {
               spacing: AppSpacing.md,
               runSpacing: AppSpacing.md,
               children: [
-                AppButton(
-                  'Nueva venta',
-                  icon: Icons.point_of_sale,
-                  onPressed: onSell,
-                ),
-                if (isAdmin)
+                if (canSell)
+                  AppButton(
+                    'Nueva venta',
+                    icon: Icons.point_of_sale,
+                    onPressed: onSell,
+                  ),
+                if (canEditInventory)
                   AppButton(
                     'Agregar producto',
                     variant: AppButtonVariant.secondary,
                     icon: Icons.add_box_outlined,
                     onPressed: () => context.push(AppRoutes.productNew),
                   ),
-                if (isAdmin)
+                if (canAccounts)
                   AppButton(
                     'Ver cuentas',
                     variant: AppButtonVariant.secondary,
                     icon: Icons.receipt_long_outlined,
                     onPressed: onAccounts,
                   ),
-                AppButton(
-                  'Caja',
-                  variant: AppButtonVariant.secondary,
-                  icon: Icons.point_of_sale_outlined,
-                  onPressed: () => context.push(AppRoutes.cash),
-                ),
-                if (isAdmin)
+                if (canCash)
+                  AppButton(
+                    'Caja',
+                    variant: AppButtonVariant.secondary,
+                    icon: Icons.point_of_sale_outlined,
+                    onPressed: () => context.push(AppRoutes.cash),
+                  ),
+                if (canReports)
                   AppButton(
                     'Reportes',
                     variant: AppButtonVariant.secondary,
@@ -206,7 +225,8 @@ class DashboardPage extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.xl),
-            AppCard(
+            if (canSalesHistory)
+              AppCard(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

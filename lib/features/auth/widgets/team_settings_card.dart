@@ -12,6 +12,7 @@ import '../../../shared/widgets/atoms/app_card.dart';
 import '../../../shared/widgets/atoms/app_text.dart';
 import '../../../shared/widgets/atoms/app_text_field.dart';
 import '../data/auth_repository.dart';
+import '../models/app_permission.dart';
 import '../pages/users_page.dart';
 import '../providers/auth_providers.dart';
 
@@ -22,6 +23,9 @@ class TeamSettingsCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
     final activeUsers = auth.users.where((user) => user.active).toList();
+    final canManageUsers =
+        !auth.enabled ||
+        AppPermissions.can(auth.user, AppPermissions.usersManage);
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.xl),
@@ -71,6 +75,13 @@ class TeamSettingsCard extends ConsumerWidget {
               'Activar usuarios',
               icon: Icons.group_outlined,
               onPressed: () => _enable(context, ref),
+            )
+          else if (!canManageUsers)
+            const AppText(
+              'Solo un usuario con permiso de “Gestionar usuarios” puede '
+              'cambiar el equipo.',
+              variant: AppTextVariant.caption,
+              color: AppColors.textHint,
             )
           else
             Wrap(

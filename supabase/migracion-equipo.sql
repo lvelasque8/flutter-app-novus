@@ -6,10 +6,14 @@ create table if not exists public.users (
   id text not null,
   name text not null default '',
   role text not null default 'cajero',
+  permissions text not null default '{}',
   active integer not null default 1,
   created_at text not null default '',
   primary key (business_id, id)
 );
+
+alter table public.users
+  add column if not exists permissions text not null default '{}';
 
 alter table public.sales
   add column if not exists user_id text;

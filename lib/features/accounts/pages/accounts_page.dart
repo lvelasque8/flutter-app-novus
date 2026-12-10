@@ -10,6 +10,8 @@ import '../../../shared/widgets/atoms/app_badge.dart';
 import '../../../shared/widgets/atoms/app_button.dart';
 import '../../../shared/widgets/atoms/app_card.dart';
 import '../../../shared/widgets/atoms/app_text.dart';
+import '../../auth/models/app_permission.dart';
+import '../../auth/providers/auth_providers.dart';
 import '../../settings/models/business_settings.dart';
 import '../../settings/providers/settings_providers.dart';
 import '../data/whatsapp_statement.dart';
@@ -28,6 +30,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
   @override
   Widget build(BuildContext context) {
     final tab = ref.watch(accountsTabProvider);
+    final canManage = ref.watch(canProvider(AppPermissions.accountsManage));
     final accounts = ref.watch(accountsProvider);
     final customers = ref.watch(customersProvider);
     final collection = ref.watch(collectionProvider);
@@ -66,16 +69,17 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                     ref.read(accountsTabProvider.notifier).state = value.first,
               ),
               const Spacer(),
-              AppButton(
-                'Nuevo cliente',
-                icon: Icons.person_add_alt_1,
-                onPressed: () async {
-                  final created = await showCustomerFormDialog(context);
-                  if (created != null) {
-                    ref.invalidate(customersProvider);
-                  }
-                },
-              ),
+              if (canManage)
+                AppButton(
+                  'Nuevo cliente',
+                  icon: Icons.person_add_alt_1,
+                  onPressed: () async {
+                    final created = await showCustomerFormDialog(context);
+                    if (created != null) {
+                      ref.invalidate(customersProvider);
+                    }
+                  },
+                ),
             ],
           ),
         ),
@@ -207,6 +211,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
   }
 
   Widget _buildCollection(AsyncValue<List<CollectionGroup>> collection) {
+    final canManage = ref.watch(canProvider(AppPermissions.accountsManage));
     return collection.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
@@ -306,7 +311,9 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                           onTap: () => context.push(
                             '/cuenta/${group.customer.id}',
                           ),
-                          onRemind: () => _remind(group),
+                          onRemind: canManage
+                              ? () => _remind(group)
+                              : null,
                         );
                       },
                     ),
@@ -362,6 +369,7 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
     AsyncValue<List<Customer>> customers,
     AsyncValue<List<AccountSummary>> accounts,
   ) {
+    final canManage = ref.watch(canProvider(AppPermissions.accountsManage));
     final balances = <String, double>{
       for (final item in accounts.valueOrNull ?? <AccountSummary>[])
         item.customer.id: item.balance,
@@ -426,20 +434,21 @@ class _AccountsPageState extends ConsumerState<AccountsPage> {
                       variant: AppBadgeVariant.success,
                       size: AppBadgeSize.small,
                     ),
-                  IconButton(
-                    tooltip: 'Editar cliente',
-                    onPressed: () async {
-                      final updated = await showCustomerFormDialog(
-                        context,
-                        customer: customer,
-                      );
-                      if (updated != null) {
-                        ref.invalidate(customersProvider);
-                        ref.invalidate(customerByIdProvider(customer.id));
-                      }
-                    },
-                    icon: const Icon(Icons.edit_outlined, size: 20),
-                  ),
+                  if (canManage)
+                    IconButton(
+                      tooltip: 'Editar cliente',
+                      onPressed: () async {
+                        final updated = await showCustomerFormDialog(
+                          context,
+                          customer: customer,
+                        );
+                        if (updated != null) {
+                          ref.invalidate(customersProvider);
+                          ref.invalidate(customerByIdProvider(customer.id));
+                        }
+                      },
+                      icon: const Icon(Icons.edit_outlined, size: 20),
+                    ),
                 ],
               ),
               onTap: () => context.push('/cuenta/${customer.id}'),
@@ -506,7 +515,7 @@ class _CollectionRow extends StatelessWidget {
 
   final CollectionGroup group;
   final VoidCallback onTap;
-  final VoidCallback onRemind;
+  final VoidCallback? onRemind;
 
   @override
   Widget build(BuildContext context) {
@@ -598,14 +607,15 @@ class _CollectionRow extends StatelessWidget {
               ],
             ),
             const SizedBox(width: AppSpacing.sm),
-            IconButton(
-              tooltip: 'Recordar por WhatsApp',
-              onPressed: onRemind,
-              icon: const Icon(
-                Icons.chat_outlined,
-                color: AppColors.primary,
+            if (onRemind != null)
+              IconButton(
+                tooltip: 'Recordar por WhatsApp',
+                onPressed: onRemind,
+                icon: const Icon(
+                  Icons.chat_outlined,
+                  color: AppColors.primary,
+                ),
               ),
-            ),
             const Icon(Icons.chevron_right, color: AppColors.textHint),
           ],
         ),

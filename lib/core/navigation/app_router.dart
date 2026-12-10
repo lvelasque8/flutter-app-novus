@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/accounts/pages/account_detail_page.dart';
+import '../../features/auth/models/app_permission.dart';
 import '../../features/auth/providers/auth_providers.dart';
 import '../../features/cash/pages/cash_page.dart';
 import '../../features/dashboard/pages/dashboard_page.dart';
@@ -28,16 +29,28 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: AppRoutes.home,
     redirect: (context, state) {
-      final path = state.matchedLocation;
-      final adminOnly =
-          path == AppRoutes.settings ||
-          path == AppRoutes.reports ||
-          path.startsWith('/producto') ||
-          path.startsWith('/cuenta');
-      if (!adminOnly) return null;
-
       final auth = ref.read(authControllerProvider);
-      if (auth.enabled && (auth.user == null || !auth.isAdmin)) {
+      if (!auth.enabled) return null;
+      final user = auth.user;
+      if (user == null) return AppRoutes.home;
+
+      final path = state.matchedLocation;
+      String? required;
+      if (path == AppRoutes.settings) {
+        required = AppPermissions.settingsManage;
+      } else if (path == AppRoutes.reports) {
+        required = AppPermissions.reportsView;
+      } else if (path.startsWith('/producto')) {
+        required = AppPermissions.inventoryEdit;
+      } else if (path.startsWith('/cuenta')) {
+        required = AppPermissions.accountsView;
+      } else if (path == AppRoutes.cash) {
+        required = AppPermissions.cashUse;
+      } else if (path.startsWith('/venta')) {
+        required = AppPermissions.salesHistory;
+      }
+
+      if (required != null && !AppPermissions.can(user, required)) {
         return AppRoutes.home;
       }
       return null;

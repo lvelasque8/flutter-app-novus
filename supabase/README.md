@@ -29,6 +29,9 @@ ejecuta. Crea:
 > también `supabase/migracion-equipo.sql`. Agrega la tabla de usuarios y las
 > columnas de vendedor/cajero. Hazlo **antes** de instalar el APK nuevo, porque
 > la sincronización envía esos campos.
+>
+> Si ya habías aplicado esa migración antes de los **permisos por usuario**,
+> ejecuta además `supabase/migracion-permisos.sql`.
 
 ## 3. Conectar la tablet
 

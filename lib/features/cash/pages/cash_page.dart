@@ -11,6 +11,7 @@ import '../../../shared/widgets/atoms/app_card.dart';
 import '../../../shared/widgets/atoms/app_text.dart';
 import '../../../shared/widgets/atoms/app_text_field.dart';
 import '../../sales/models/sale.dart';
+import '../../auth/models/app_permission.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../models/cash_session.dart';
 import '../providers/cash_providers.dart';
@@ -59,9 +60,11 @@ class _CashPageState extends ConsumerState<CashPage> {
   }
 
   Future<void> _close(CashSessionSummary summary) async {
-    final isAdmin = ref.read(isAdminProvider);
+    final canViewAll = ref.read(
+      canProvider(AppPermissions.cashViewAll),
+    );
     final current = ref.read(currentUserProvider);
-    if (!isAdmin &&
+    if (!canViewAll &&
         summary.session.userId != null &&
         summary.session.userId != current?.id) {
       _show(
@@ -387,7 +390,9 @@ class _CashPageState extends ConsumerState<CashPage> {
   }
 
   Widget _buildHistory(List<CashSession> sessions) {
-    final isAdmin = ref.watch(isAdminProvider);
+    final canViewAll = ref.watch(
+      canProvider(AppPermissions.cashViewAll),
+    );
     final currentUser = ref.watch(currentUserProvider);
     final users = ref.watch(authControllerProvider).users;
     final names = {
@@ -397,7 +402,7 @@ class _CashPageState extends ConsumerState<CashPage> {
         .where(
           (session) =>
               !session.isOpen &&
-              (isAdmin || session.userId == currentUser?.id),
+              (canViewAll || session.userId == currentUser?.id),
         )
         .toList();
     return AppCard(
@@ -442,7 +447,7 @@ class _CashPageState extends ConsumerState<CashPage> {
                           AppText(
                             'Esperado ${Money.usd(session.expectedUsd ?? 0)} · '
                             'Contado ${Money.usd(session.countedUsd ?? 0)}'
-                            '${isAdmin && session.userId != null && names[session.userId] != null ? ' · ${names[session.userId]}' : ''}',
+                            '${canViewAll && session.userId != null && names[session.userId] != null ? ' · ${names[session.userId]}' : ''}',
                             variant: AppTextVariant.caption,
                             color: AppColors.textSecondary,
                           ),

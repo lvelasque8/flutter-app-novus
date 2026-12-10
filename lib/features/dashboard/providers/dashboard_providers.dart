@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../accounts/models/account.dart';
 import '../../accounts/providers/account_providers.dart';
+import '../../auth/models/app_permission.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../products/providers/product_providers.dart';
 import '../../sales/models/sale.dart';
@@ -38,7 +39,10 @@ final dashboardProvider = FutureProvider<DashboardData>((ref) async {
   final productsRepo = ref.watch(productRepositoryProvider);
   final accountsRepo = ref.watch(accountRepositoryProvider);
   final auth = ref.watch(authControllerProvider);
-  final cashierId = auth.enabled && !auth.isAdmin ? auth.user?.id : null;
+  final canViewAll =
+      !auth.enabled ||
+      AppPermissions.can(auth.user, AppPermissions.salesViewAll);
+  final cashierId = canViewAll ? null : auth.user?.id;
 
   final results = await Future.wait([
     salesRepo.todayTotal(userId: cashierId),

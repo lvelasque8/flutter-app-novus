@@ -89,6 +89,7 @@ create table if not exists public.users (
   id text not null,
   name text not null default '',
   role text not null default 'cajero',
+  permissions text not null default '{}',
   active integer not null default 1,
   created_at text not null default '',
   primary key (business_id, id)

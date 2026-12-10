@@ -17,6 +17,7 @@ import '../../documents/receipt_pdf.dart';
 import '../../products/providers/product_providers.dart';
 import '../../reports/providers/reports_providers.dart';
 import '../../settings/providers/settings_providers.dart';
+import '../../auth/models/app_permission.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../sync/providers/remote_sync_providers.dart';
 import '../data/sale_repository.dart';
@@ -32,7 +33,8 @@ class SaleDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final saleAsync = ref.watch(saleByIdProvider(saleId));
     final settings = ref.watch(settingsProvider);
-    final isAdmin = ref.watch(isAdminProvider);
+    final canReturn = ref.watch(canProvider(AppPermissions.salesReturns));
+    final canCancel = ref.watch(canProvider(AppPermissions.salesCancel));
     final users = ref.watch(authControllerProvider).users;
 
     return Scaffold(
@@ -113,7 +115,7 @@ class SaleDetailPage extends ConsumerWidget {
             return const Center(child: Text('Venta no encontrada'));
           }
           String? sellerName;
-          if (isAdmin && sale.userId != null) {
+          if (sale.userId != null) {
             for (final user in users) {
               if (user.id == sale.userId) sellerName = user.name;
             }
@@ -435,11 +437,12 @@ class SaleDetailPage extends ConsumerWidget {
                       printSaleReceipt(sale: sale, settings: business);
                     },
                   ),
-                  if (!sale.isCancelled && isAdmin) ...[
-                    if (sale.items.any(
-                      (item) =>
-                          sale.returnedQuantity(item.id) < item.quantity,
-                    )) ...[
+                  if (!sale.isCancelled && (canReturn || canCancel)) ...[
+                    if (canReturn &&
+                        sale.items.any(
+                          (item) =>
+                              sale.returnedQuantity(item.id) < item.quantity,
+                        )) ...[
                       const SizedBox(height: AppSpacing.md),
                       AppButton(
                         'Devolver productos',
@@ -452,28 +455,30 @@ class SaleDetailPage extends ConsumerWidget {
                         ),
                       ),
                     ],
-                    const SizedBox(height: AppSpacing.md),
-                    AppButton(
-                      'Anular venta',
-                      variant: AppButtonVariant.danger,
-                      icon: Icons.block_outlined,
-                      onPressed: sale.hasReturns
-                          ? null
-                          : () => _confirmCancelSale(
-                                context,
-                                ref,
-                                sale,
-                              ),
-                    ),
-                    if (sale.hasReturns)
-                      const Padding(
-                        padding: EdgeInsets.only(top: AppSpacing.xs),
-                        child: AppText(
-                          'No se puede anular una venta con devoluciones.',
-                          variant: AppTextVariant.caption,
-                          color: AppColors.textSecondary,
-                        ),
+                    if (canCancel) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      AppButton(
+                        'Anular venta',
+                        variant: AppButtonVariant.danger,
+                        icon: Icons.block_outlined,
+                        onPressed: sale.hasReturns
+                            ? null
+                            : () => _confirmCancelSale(
+                                  context,
+                                  ref,
+                                  sale,
+                                ),
                       ),
+                      if (sale.hasReturns)
+                        const Padding(
+                          padding: EdgeInsets.only(top: AppSpacing.xs),
+                          child: AppText(
+                            'No se puede anular una venta con devoluciones.',
+                            variant: AppTextVariant.caption,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                    ],
                   ],
                   const SizedBox(height: AppSpacing.xl),
                 ],

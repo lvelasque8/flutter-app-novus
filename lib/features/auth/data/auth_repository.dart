@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
+import '../models/app_permission.dart';
 import '../models/app_user.dart';
 import 'pin_hasher.dart';
 
@@ -54,6 +57,7 @@ class AuthRepository {
     required String name,
     required String pin,
     required String role,
+    Map<String, bool> permissions = const {},
   }) async {
     final cleanName = _validateName(name);
     final cleanPin = _validatePin(pin);
@@ -69,6 +73,7 @@ class AuthRepository {
       'pin_hash': PinHasher.hash(cleanPin, salt),
       'pin_salt': salt,
       'role': role,
+      'permissions': jsonEncode(_cleanPermissions(permissions)),
       'active': 1,
       'created_at': now.toIso8601String(),
     });
@@ -79,7 +84,29 @@ class AuthRepository {
       role: role,
       active: true,
       createdAt: now,
+      permissions: _cleanPermissions(permissions),
     );
+  }
+
+  Future<void> updatePermissions(
+    String userId,
+    Map<String, bool> permissions,
+  ) async {
+    final db = await AppDatabase.instance.database;
+    await db.update(
+      'users',
+      {'permissions': jsonEncode(_cleanPermissions(permissions))},
+      where: 'id = ?',
+      whereArgs: [userId],
+    );
+  }
+
+  Map<String, bool> _cleanPermissions(Map<String, bool> permissions) {
+    final known = {for (final permission in AppPermissions.all) permission.key};
+    return {
+      for (final entry in permissions.entries)
+        if (known.contains(entry.key)) entry.key: entry.value,
+    };
   }
 
   Future<void> updateUser({

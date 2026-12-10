@@ -123,6 +123,9 @@ Es opcional y se activa en **Ajustes → Usuarios y PIN**:
   recuperación** que hay que guardar.
 - Los cajeros solo ven **Inicio** (sus ventas), **Vender**, **Ventas** (solo las
   suyas) y **Caja**. No ven Inventario, Cuentas, Reportes ni Ajustes.
+- El administrador puede **ajustar los permisos de cada usuario**: vender, ver
+  todo el historial, devoluciones, anulaciones, caja, inventario (ver o editar),
+  cuentas (ver o gestionar), reportes, ajustes y usuarios.
 - Cada venta, abono y turno de caja guarda el usuario que lo hizo.
 - Para cambiar de usuario hay que cerrar la caja abierta.
 - Si se olvida el PIN de administrador, se restablece con el código de

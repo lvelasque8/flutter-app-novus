@@ -9,6 +9,8 @@ import '../../../shared/widgets/atoms/app_button.dart';
 import '../../../shared/widgets/atoms/app_card.dart';
 import '../../../shared/widgets/atoms/app_text.dart';
 import '../../../shared/widgets/atoms/app_text_field.dart';
+import '../../auth/models/app_permission.dart';
+import '../../auth/providers/auth_providers.dart';
 import '../../cash/providers/cash_providers.dart';
 import '../../dashboard/providers/dashboard_providers.dart';
 import '../../sales/models/sale.dart';
@@ -30,13 +32,16 @@ class AccountDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final customerAsync = ref.watch(customerByIdProvider(customerId));
     final accountsAsync = ref.watch(customerAccountsProvider(customerId));
+    final canManage = ref.watch(
+      canProvider(AppPermissions.accountsManage),
+    );
 
     return Scaffold(
       appBar: AppBar(
         title: Text(customerAsync.valueOrNull?.name ?? 'Cuenta'),
         centerTitle: false,
         actions: [
-          if (customerAsync.valueOrNull != null)
+          if (customerAsync.valueOrNull != null && canManage)
             IconButton(
               tooltip: 'Editar cliente',
               onPressed: () async {
@@ -192,7 +197,7 @@ class AccountDetailPage extends ConsumerWidget {
                         ),
                       ),
                     ),
-                  if (customer != null) ...[
+                  if (customer != null && canManage) ...[
                     const SizedBox(height: AppSpacing.lg),
                     Wrap(
                       spacing: AppSpacing.md,
@@ -394,6 +399,9 @@ class _AccountCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final payments = ref.watch(accountPaymentsProvider(account.id));
+    final canManage = ref.watch(
+      canProvider(AppPermissions.accountsManage),
+    );
     final dueText = _dueText;
 
     return AppCard(
@@ -451,14 +459,14 @@ class _AccountCard extends ConsumerWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              if (!account.isPaid)
+              if (canManage && !account.isPaid)
                 AppButton(
                   'Abonar',
                   icon: Icons.add_card,
                   size: AppButtonSize.small,
                   onPressed: () => _showAbono(context, ref),
                 ),
-              if (!account.isPaid)
+              if (canManage && !account.isPaid)
                 AppButton(
                   'Saldar cuenta',
                   variant: AppButtonVariant.secondary,
@@ -466,14 +474,17 @@ class _AccountCard extends ConsumerWidget {
                   size: AppButtonSize.small,
                   onPressed: () => _showAbono(context, ref, full: true),
                 ),
-              TextButton.icon(
-                onPressed: () => _changeDueDate(context, ref),
-                icon: const Icon(Icons.event_outlined, size: 18),
-                label: Text(
-                  account.dueDate == null ? 'Poner vencimiento' : 'Vencimiento',
+              if (canManage)
+                TextButton.icon(
+                  onPressed: () => _changeDueDate(context, ref),
+                  icon: const Icon(Icons.event_outlined, size: 18),
+                  label: Text(
+                    account.dueDate == null
+                        ? 'Poner vencimiento'
+                        : 'Vencimiento',
+                  ),
                 ),
-              ),
-              if (account.dueDate != null)
+              if (canManage && account.dueDate != null)
                 TextButton(
                   onPressed: () => _clearDueDate(ref),
                   child: const Text('Quitar'),

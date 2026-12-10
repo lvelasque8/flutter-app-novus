@@ -13,6 +13,8 @@ import '../../../shared/widgets/atoms/app_card.dart';
 import '../../../shared/widgets/atoms/app_search_field.dart';
 import '../../../shared/widgets/atoms/app_text.dart';
 import '../../dashboard/providers/dashboard_providers.dart';
+import '../../auth/models/app_permission.dart';
+import '../../auth/providers/auth_providers.dart';
 import '../models/product.dart';
 import '../providers/product_providers.dart';
 import 'inventory_import_page.dart';
@@ -24,6 +26,7 @@ class InventoryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final products = ref.watch(productsProvider);
     final search = ref.watch(productSearchProvider);
+    final canEdit = ref.watch(canProvider(AppPermissions.inventoryEdit));
 
     return Column(
       children: [
@@ -46,18 +49,20 @@ class InventoryPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
-              AppButton(
-                'Importar Excel',
-                variant: AppButtonVariant.secondary,
-                icon: Icons.upload_file_outlined,
-                onPressed: () => _openImport(context),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              AppButton(
-                'Agregar producto',
-                icon: Icons.add,
-                onPressed: () => context.push(AppRoutes.productNew),
-              ),
+              if (canEdit) ...[
+                AppButton(
+                  'Importar Excel',
+                  variant: AppButtonVariant.secondary,
+                  icon: Icons.upload_file_outlined,
+                  onPressed: () => _openImport(context),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                AppButton(
+                  'Agregar producto',
+                  icon: Icons.add,
+                  onPressed: () => context.push(AppRoutes.productNew),
+                ),
+              ],
             ],
           ),
         ),
@@ -71,6 +76,7 @@ class InventoryPage extends ConsumerWidget {
               if (items.isEmpty) {
                 return _EmptyInventory(
                   search: search,
+                  canEdit: canEdit,
                   onSeed: () async {
                     await DemoData.seedProducts();
                     ref.invalidate(productsProvider);
@@ -145,6 +151,7 @@ class InventoryPage extends ConsumerWidget {
                             return _ProductRow(
                               product: product,
                               showCategory: showCategory,
+                              canEdit: canEdit,
                               onTap: () => context.push(
                                 '/producto/${product.id}',
                               ),
@@ -176,17 +183,19 @@ class _ProductRow extends StatelessWidget {
   const _ProductRow({
     required this.product,
     required this.showCategory,
+    required this.canEdit,
     required this.onTap,
   });
 
   final Product product;
   final bool showCategory;
+  final bool canEdit;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
+      onTap: canEdit ? onTap : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
@@ -253,11 +262,14 @@ class _ProductRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            IconButton(
-              tooltip: 'Editar',
-              onPressed: onTap,
-              icon: const Icon(Icons.edit_outlined, size: 20),
-            ),
+            if (canEdit)
+              IconButton(
+                tooltip: 'Editar',
+                onPressed: onTap,
+                icon: const Icon(Icons.edit_outlined, size: 20),
+              )
+            else
+              const SizedBox(width: 44),
           ],
         ),
       ),
@@ -295,9 +307,14 @@ class _StockBadge extends StatelessWidget {
 }
 
 class _EmptyInventory extends StatelessWidget {
-  const _EmptyInventory({required this.search, this.onSeed});
+  const _EmptyInventory({
+    required this.search,
+    this.canEdit = true,
+    this.onSeed,
+  });
 
   final String search;
+  final bool canEdit;
   final VoidCallback? onSeed;
 
   @override
@@ -331,7 +348,7 @@ class _EmptyInventory extends StatelessWidget {
                 color: AppColors.textSecondary,
                 textAlign: TextAlign.center,
               ),
-              if (search.isEmpty) ...[
+              if (search.isEmpty && canEdit) ...[
                 const SizedBox(height: AppSpacing.lg),
                 Wrap(
                   spacing: AppSpacing.sm,

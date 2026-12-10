@@ -9,8 +9,10 @@ import '../../../shared/widgets/atoms/app_card.dart';
 import '../../../shared/widgets/atoms/app_text.dart';
 import '../../../shared/widgets/atoms/app_text_field.dart';
 import '../data/auth_repository.dart';
+import '../models/app_permission.dart';
 import '../models/app_user.dart';
 import '../providers/auth_providers.dart';
+import 'user_permissions_page.dart';
 
 class UsersPage extends ConsumerWidget {
   const UsersPage({super.key});
@@ -19,6 +21,24 @@ class UsersPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
     final users = auth.users;
+    final canManage =
+        !auth.enabled ||
+        AppPermissions.can(auth.user, AppPermissions.usersManage);
+
+    if (!canManage) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Usuarios y PIN'),
+          centerTitle: false,
+        ),
+        body: const Center(
+          child: AppText(
+            'No tienes permiso para gestionar usuarios.',
+            color: AppColors.textSecondary,
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -61,6 +81,15 @@ class UsersPage extends ConsumerWidget {
                           variant: AppTextVariant.bodySmall,
                           color: AppColors.textSecondary,
                         ),
+                        const SizedBox(height: AppSpacing.sm),
+                        const AppText(
+                          'Roles base: Administrador (acceso completo) y '
+                          'Cajero (vender, su historial y caja). Los permisos '
+                          'de cada usuario se pueden ajustar con el botón de '
+                          'ajustes.',
+                          variant: AppTextVariant.caption,
+                          color: AppColors.textHint,
+                        ),
                         const SizedBox(height: AppSpacing.lg),
                         if (users.isEmpty)
                           const AppText(
@@ -76,6 +105,13 @@ class UsersPage extends ConsumerWidget {
                                 context,
                                 ref,
                                 user: user,
+                              ),
+                              onPermissions: () =>
+                                  Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (context) =>
+                                      UserPermissionsPage(user: user),
+                                ),
                               ),
                               onToggle: (active) => _toggle(
                                 context,
@@ -153,12 +189,14 @@ class _UserRow extends StatelessWidget {
     required this.user,
     required this.isCurrent,
     required this.onEdit,
+    required this.onPermissions,
     required this.onToggle,
   });
 
   final AppUser user;
   final bool isCurrent;
   final VoidCallback onEdit;
+  final VoidCallback onPermissions;
   final ValueChanged<bool> onToggle;
 
   @override
@@ -227,6 +265,11 @@ class _UserRow extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          IconButton(
+            tooltip: 'Permisos',
+            onPressed: onPermissions,
+            icon: const Icon(Icons.tune_outlined, size: 20),
           ),
           IconButton(
             tooltip: 'Editar',

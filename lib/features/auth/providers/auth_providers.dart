@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/auth_repository.dart';
 import '../data/pin_hasher.dart';
+import '../models/app_permission.dart';
 import '../models/app_user.dart';
 
 class AuthState {
@@ -48,6 +49,15 @@ final authControllerProvider =
 
 final isAdminProvider = Provider<bool>((ref) {
   return ref.watch(authControllerProvider).isAdmin;
+});
+
+/// Permite consultar un permiso concreto desde la UI.
+///
+/// Con el modo equipo apagado, todo está permitido (comportamiento anterior).
+final canProvider = Provider.family<bool, String>((ref, permission) {
+  final auth = ref.watch(authControllerProvider);
+  if (!auth.enabled) return true;
+  return AppPermissions.can(auth.user, permission);
 });
 
 final currentUserProvider = Provider<AppUser?>((ref) {
@@ -192,6 +202,54 @@ class AuthController extends StateNotifier<AuthState> {
   Future<void> setActive(String id, bool active) async {
     await _repository.setActive(id, active);
     await refreshUsers();
+  }
+
+  Future<void> updatePermissions(
+    String userId,
+    Map<String, bool> permissions,
+  ) async {
+    final values = <String, bool>{...permissions};
+    final isCurrent = state.user?.id == userId;
+
+    // No permitir que el administrador en uso se quite a sí mismo el acceso
+    // a Ajustes/Usuarios, ni que el último admin quede sin administración.
+    if (isCurrent) {
+      values[AppPermissions.settingsManage] = true;
+      values[AppPermissions.usersManage] = true;
+    } else {
+      AppUser? target;
+      for (final user in state.users) {
+        if (user.id == userId) target = user;
+      }
+      final admins = state.users
+          .where((user) => user.isAdmin && user.active)
+          .toList();
+      if (target != null &&
+          target.isAdmin &&
+          target.active &&
+          admins.length <= 1) {
+        values[AppPermissions.settingsManage] = true;
+        values[AppPermissions.usersManage] = true;
+      }
+    }
+
+    _applyPermissionImplications(values);
+    await _repository.updatePermissions(userId, values);
+    await refreshUsers();
+  }
+
+  void _applyPermissionImplications(Map<String, bool> values) {
+    void imply(String from, String to) {
+      if (values[from] == true) values[to] = true;
+    }
+
+    imply(AppPermissions.inventoryEdit, AppPermissions.inventoryView);
+    imply(AppPermissions.accountsManage, AppPermissions.accountsView);
+    imply(AppPermissions.salesViewAll, AppPermissions.salesHistory);
+    imply(AppPermissions.salesReturns, AppPermissions.salesHistory);
+    imply(AppPermissions.salesCancel, AppPermissions.salesHistory);
+    imply(AppPermissions.cashViewAll, AppPermissions.cashUse);
+    imply(AppPermissions.usersManage, AppPermissions.settingsManage);
   }
 
   Future<void> resetPinWithRecovery({

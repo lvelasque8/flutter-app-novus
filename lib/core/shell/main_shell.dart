@@ -6,6 +6,7 @@ import '../../../core/navigation/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../features/accounts/pages/accounts_page.dart';
+import '../../features/auth/models/app_permission.dart';
 import '../../features/auth/providers/auth_providers.dart';
 import '../../features/auth/widgets/account_menu.dart';
 import '../../features/dashboard/pages/dashboard_page.dart';
@@ -24,21 +25,6 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
 
-  static const _adminTabs = [
-    (icon: Icons.dashboard_outlined, selected: Icons.dashboard, label: 'Inicio'),
-    (icon: Icons.point_of_sale_outlined, selected: Icons.point_of_sale, label: 'Vender'),
-    (icon: Icons.inventory_2_outlined, selected: Icons.inventory_2, label: 'Inventario'),
-    (icon: Icons.receipt_long_outlined, selected: Icons.receipt_long, label: 'Cuentas'),
-    (icon: Icons.history_outlined, selected: Icons.history, label: 'Ventas'),
-    (icon: Icons.bar_chart_outlined, selected: Icons.bar_chart, label: 'Reportes'),
-  ];
-
-  static const _cashierTabs = [
-    (icon: Icons.dashboard_outlined, selected: Icons.dashboard, label: 'Inicio'),
-    (icon: Icons.point_of_sale_outlined, selected: Icons.point_of_sale, label: 'Vender'),
-    (icon: Icons.history_outlined, selected: Icons.history, label: 'Ventas'),
-  ];
-
   void _select(int index) {
     if (_index == index) return;
     setState(() => _index = index);
@@ -46,38 +32,47 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final isAdmin = ref.watch(isAdminProvider);
-    final tabs = isAdmin ? _adminTabs : _cashierTabs;
-    final index = _index.clamp(0, tabs.length - 1);
+    final canSell = ref.watch(canProvider(AppPermissions.salesCreate));
+    final canInventory = ref.watch(canProvider(AppPermissions.inventoryView));
+    final canAccounts = ref.watch(canProvider(AppPermissions.accountsView));
+    final canSalesHistory = ref.watch(
+      canProvider(AppPermissions.salesHistory),
+    );
+    final canReports = ref.watch(canProvider(AppPermissions.reportsView));
+    final canSettings = ref.watch(
+      canProvider(AppPermissions.settingsManage),
+    );
+
+    final keys = <String>[
+      'home',
+      if (canSell) 'sell',
+      if (canInventory) 'inventory',
+      if (canAccounts) 'accounts',
+      if (canSalesHistory) 'sales',
+      if (canReports) 'reports',
+    ];
+    int at(String key) => keys.indexOf(key);
+    final index = _index.clamp(0, keys.length - 1);
     final isTablet = MediaQuery.sizeOf(context).width >= 900;
 
-    final pages = isAdmin
-        ? <Widget>[
-            DashboardPage(
-              onSell: () => _select(1),
-              onInventory: () => _select(2),
-              onAccounts: () => _select(3),
-              onSales: () => _select(4),
-              onReports: () => _select(5),
-            ),
-            const POSPage(),
-            const InventoryPage(),
-            const AccountsPage(),
-            const SalesHistoryPage(),
-            const ReportsPage(embedded: true),
-          ]
-        : <Widget>[
-            DashboardPage(
-              onSell: () => _select(1),
-              onSales: () => _select(2),
-            ),
-            const POSPage(),
-            const SalesHistoryPage(),
-          ];
+    final pages = <Widget>[
+      DashboardPage(
+        onSell: canSell ? () => _select(at('sell')) : null,
+        onInventory: canInventory ? () => _select(at('inventory')) : null,
+        onAccounts: canAccounts ? () => _select(at('accounts')) : null,
+        onSales: canSalesHistory ? () => _select(at('sales')) : null,
+        onReports: canReports ? () => _select(at('reports')) : null,
+      ),
+      if (canSell) const POSPage(),
+      if (canInventory) const InventoryPage(),
+      if (canAccounts) const AccountsPage(),
+      if (canSalesHistory) const SalesHistoryPage(),
+      if (canReports) const ReportsPage(embedded: true),
+    ];
 
     if (isTablet) {
       return Scaffold(
-        appBar: _buildAppBar(context, isAdmin),
+        appBar: _buildAppBar(context, canSettings),
         body: Row(
           children: [
             NavigationRail(
@@ -107,11 +102,11 @@ class _MainShellState extends ConsumerState<MainShell> {
                 child: _RailLogo(),
               ),
               destinations: [
-                for (final tab in tabs)
+                for (final key in keys)
                   NavigationRailDestination(
-                    icon: Icon(tab.icon),
-                    selectedIcon: Icon(tab.selected),
-                    label: Text(tab.label),
+                    icon: Icon(_tabFor(key).icon),
+                    selectedIcon: Icon(_tabFor(key).selected),
+                    label: Text(_tabFor(key).label),
                   ),
               ],
             ),
@@ -123,17 +118,17 @@ class _MainShellState extends ConsumerState<MainShell> {
     }
 
     return Scaffold(
-      appBar: _buildAppBar(context, isAdmin),
+      appBar: _buildAppBar(context, canSettings),
       body: IndexedStack(index: index, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
         onDestinationSelected: _select,
         destinations: [
-          for (final tab in tabs)
+          for (final key in keys)
             NavigationDestination(
-              icon: Icon(tab.icon),
-              selectedIcon: Icon(tab.selected),
-              label: tab.label,
+              icon: Icon(_tabFor(key).icon),
+              selectedIcon: Icon(_tabFor(key).selected),
+              label: _tabFor(key).label,
             ),
         ],
         height: 68,
@@ -142,12 +137,12 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 
-  AppBar _buildAppBar(BuildContext context, bool isAdmin) {
+  AppBar _buildAppBar(BuildContext context, bool canSettings) {
     return AppBar(
       title: null,
       centerTitle: false,
       actions: [
-        if (isAdmin)
+        if (canSettings)
           IconButton(
             tooltip: 'Ajustes',
             onPressed: () => context.push(AppRoutes.settings),
@@ -157,6 +152,47 @@ class _MainShellState extends ConsumerState<MainShell> {
         const SizedBox(width: AppSpacing.sm),
       ],
     );
+  }
+
+  ({IconData icon, IconData selected, String label}) _tabFor(String key) {
+    switch (key) {
+      case 'sell':
+        return (
+          icon: Icons.point_of_sale_outlined,
+          selected: Icons.point_of_sale,
+          label: 'Vender',
+        );
+      case 'inventory':
+        return (
+          icon: Icons.inventory_2_outlined,
+          selected: Icons.inventory_2,
+          label: 'Inventario',
+        );
+      case 'accounts':
+        return (
+          icon: Icons.receipt_long_outlined,
+          selected: Icons.receipt_long,
+          label: 'Cuentas',
+        );
+      case 'sales':
+        return (
+          icon: Icons.history_outlined,
+          selected: Icons.history,
+          label: 'Ventas',
+        );
+      case 'reports':
+        return (
+          icon: Icons.bar_chart_outlined,
+          selected: Icons.bar_chart,
+          label: 'Reportes',
+        );
+      default:
+        return (
+          icon: Icons.dashboard_outlined,
+          selected: Icons.dashboard,
+          label: 'Inicio',
+        );
+    }
   }
 }
 

@@ -10,7 +10,7 @@ class AppDatabase {
   AppDatabase._();
 
   static final AppDatabase instance = AppDatabase._();
-  static const int _version = 7;
+  static const int _version = 8;
 
   Database? _db;
   String? _path;
@@ -60,6 +60,7 @@ class AppDatabase {
         pin_hash TEXT NOT NULL,
         pin_salt TEXT NOT NULL,
         role TEXT NOT NULL DEFAULT 'cajero',
+        permissions TEXT NOT NULL DEFAULT '{}',
         active INTEGER NOT NULL DEFAULT 1,
         created_at TEXT NOT NULL
       )
@@ -423,6 +424,7 @@ class AppDatabase {
           pin_hash TEXT NOT NULL,
           pin_salt TEXT NOT NULL,
           role TEXT NOT NULL DEFAULT 'cajero',
+          permissions TEXT NOT NULL DEFAULT '{}',
           active INTEGER NOT NULL DEFAULT 1,
           created_at TEXT NOT NULL
         )
@@ -442,6 +444,15 @@ class AppDatabase {
         );
       }
       await _installSyncTriggers(db, 'users');
+    }
+
+    if (oldVersion < 8) {
+      await _addColumn(
+        db,
+        'users',
+        'permissions',
+        "TEXT NOT NULL DEFAULT '{}'",
+      );
     }
   }
 

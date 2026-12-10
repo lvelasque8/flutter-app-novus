@@ -119,7 +119,9 @@ adb install -r dist/Novus-1.0.0-tablet.apk
     movimiento de ajuste.
 20. **Ajustes → Usuarios y PIN** (opcional): activa el modo equipo, crea al
     administrador y guarda el código de recuperación. Agrega cajeros y prueba
-    entrar con un PIN: verán solo Inicio, Vender, sus ventas y Caja.
+    entrar con un PIN: verán solo Inicio, Vender, sus ventas y Caja. Con el
+    ícono de ajustes de cada usuario puedes darle o quitarle permisos
+    concretos (reportes, inventario, cuentas, devoluciones, etc.).
 
 ## Qué funciona
 

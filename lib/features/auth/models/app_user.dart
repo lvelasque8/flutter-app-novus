@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class UserRoles {
   UserRoles._();
 
@@ -17,6 +19,7 @@ class AppUser {
     required this.role,
     required this.active,
     required this.createdAt,
+    this.permissions = const {},
   });
 
   final String id;
@@ -24,6 +27,9 @@ class AppUser {
   final String role;
   final bool active;
   final DateTime createdAt;
+
+  /// Permisos explícitos por usuario. Los que no estén aquí usan el rol.
+  final Map<String, bool> permissions;
 
   bool get isAdmin => role == UserRoles.admin;
 
@@ -40,6 +46,7 @@ class AppUser {
       'name': name,
       'role': role,
       'active': active ? 1 : 0,
+      'permissions': jsonEncode(permissions),
       'created_at': createdAt.toIso8601String(),
     };
   }
@@ -52,7 +59,25 @@ class AppUser {
       active: ((map['active'] as num?) ?? 1) == 1,
       createdAt: DateTime.tryParse((map['created_at'] as String?) ?? '') ??
           DateTime.now(),
+      permissions: _decodePermissions(map['permissions']),
     );
+  }
+
+  static Map<String, bool> _decodePermissions(Object? value) {
+    if (value is! String || value.trim().isEmpty) return const {};
+    try {
+      final decoded = jsonDecode(value);
+      if (decoded is Map) {
+        return {
+          for (final entry in decoded.entries)
+            if (entry.value is bool)
+              entry.key.toString(): entry.value as bool,
+        };
+      }
+    } catch (_) {
+      // Permisos corruptos: usar los del rol.
+    }
+    return const {};
   }
 }
 
